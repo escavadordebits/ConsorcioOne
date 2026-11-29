@@ -1517,6 +1517,74 @@ const initApp = () => {
     });
   }
 
+  // Excluir campanha ativa juntamente com seus prospects e conversas/mensagens na Caixa de Entrada
+  window.excluirCampanhaAtiva = () => {
+    const activeCamp = getActiveCampanha();
+    if (!activeCamp) {
+      alert('Nenhuma campanha selecionada para excluir.');
+      return;
+    }
+
+    const totalProspects = (activeCamp.prospects || []).length;
+    const confirmou = confirm(
+      `Tem certeza que deseja excluir a campanha "${activeCamp.nome}"?\n\n` +
+      `• Todos os ${totalProspects} prospect(s) desta campanha serão removidos.\n` +
+      `• Todas as conversas e mensagens vinculadas a esta campanha na Caixa de Entrada também serão apagadas.\n\n` +
+      `Esta ação não pode ser desfeita.`
+    );
+    if (!confirmou) return;
+
+    // Pausa imediatamente para interromper qualquer disparo pendente em andamento
+    activeCamp.status = 'PAUSADA';
+
+    const deletedId = activeCamp.id;
+    const deletedName = activeCamp.nome;
+    const deletedPhones = new Set(
+      (activeCamp.prospects || [])
+        .map(p => String(p.whatsapp || '').replace(/\D/g, ''))
+        .filter(Boolean)
+    );
+
+    // 1. Remove a campanha da lista
+    campanhasData = campanhasData.filter(c => c.id !== deletedId);
+    activeCampanhaId = campanhasData.length > 0 ? campanhasData[0].id : null;
+    saveCampanhasData();
+
+    // 2. Identifica telefones que ainda pertençam a outras campanhas restantes
+    const remainingPhones = new Set();
+    campanhasData.forEach(c => {
+      (c.prospects || []).forEach(p => {
+        const ph = String(p.whatsapp || '').replace(/\D/g, '');
+        if (ph) remainingPhones.add(ph);
+      });
+    });
+
+    // 3. Remove da Caixa de Entrada todas as conversas e mensagens da campanha excluída
+    const prevConvCount = conversasData.length;
+    conversasData = conversasData.filter(conv => {
+      if (conv.campanha === deletedName) return false;
+      const convPhone = String(conv.whatsapp || '').replace(/\D/g, '');
+      if (convPhone && deletedPhones.has(convPhone) && !remainingPhones.has(convPhone)) {
+        return false;
+      }
+      return true;
+    });
+    const removedConvCount = prevConvCount - conversasData.length;
+
+    if (activeConversaId && !conversasData.some(c => c.id === activeConversaId)) {
+      activeConversaId = conversasData.length > 0 ? conversasData[0].id : null;
+    }
+    if (inboxCampaignFilter === deletedName) {
+      inboxCampaignFilter = 'ALL';
+    }
+
+    saveConversasData();
+    renderCampanhas();
+    renderInbox();
+
+    alert(`✓ Campanha "${deletedName}" e suas mensagens (${removedConvCount} conversa(s) na Caixa de Entrada) foram excluídas com sucesso.`);
+  };
+
   const searchProspectsInput = document.getElementById('input-search-prospects');
   if (searchProspectsInput) {
     searchProspectsInput.addEventListener('input', (e) => {
@@ -1799,6 +1867,54 @@ const initApp = () => {
         btnQr.disabled = false;
         btnQr.textContent = '📷 Gerar QR Code';
       }
+    }
+  };
+
+  window.desvincularWhatsApp = async () => {
+    const inputUrl = document.getElementById('wa-input-api-url');
+    const inputInst = document.getElementById('wa-input-instance');
+    const inputKey = document.getElementById('wa-input-apikey');
+    const btnDisc = document.getElementById('btn-wa-disconnect');
+    const qrContainer = document.getElementById('wa-qrcode-container');
+
+    const cfg = getWhatsAppConfig();
+    const apiUrl = (inputUrl?.value || cfg.apiUrl || '').trim().replace(/\/$/, '');
+    const instance = (inputInst?.value || cfg.instance || 'c7contempla').trim();
+    const apiKey = (inputKey?.value || cfg.apiKey || '').trim();
+
+    const confirmou = confirm(
+      `Deseja desvincular o aparelho celular conectado na instância "${instance}"?\n\n` +
+      `Após desvincular, a sessão atual será encerrada e você poderá clicar em "📷 Gerar QR Code" para conectar outro celular.`
+    );
+    if (!confirmou) return;
+
+    if (btnDisc) {
+      btnDisc.disabled = true;
+      btnDisc.textContent = 'Desvinculando...';
+    }
+
+    try {
+      if (apiUrl && instance) {
+        await fetch(`${apiUrl}/instance/logout/${encodeURIComponent(instance)}`, {
+          method: 'DELETE',
+          headers: {
+            'apikey': apiKey,
+            'ngrok-skip-browser-warning': 'true'
+          }
+        });
+      }
+    } catch (err) {
+      console.warn('Aviso ao solicitar logout na Evolution API:', err);
+    } finally {
+      const newCfg = { apiUrl, instance, apiKey, connected: false, number: '' };
+      saveWhatsAppConfig(newCfg);
+      updateWhatsAppStatusUI('disconnected');
+      if (qrContainer) qrContainer.style.display = 'none';
+      if (btnDisc) {
+        btnDisc.disabled = false;
+        btnDisc.textContent = '🔌 Desvincular Celular';
+      }
+      alert(`✓ Celular desvinculado com sucesso da instância "${instance}"!\n\nAgora basta clicar em "📷 Gerar QR Code" e escanear com o novo aparelho celular.`);
     }
   };
 
@@ -2752,6 +2868,22 @@ const initApp = () => {
       conv.naoLida = false;
       saveConversasData();
     }
+    renderInbox();
+  };
+
+  window.excluirConversaAtiva = () => {
+    if (!activeConversaId) return;
+    const conv = conversasData.find(c => c.id === activeConversaId);
+    if (!conv) return;
+
+    const confirmou = confirm(
+      `Deseja excluir a conversa com "${conv.nome}" (${conv.whatsapp}) e todo o seu histórico de mensagens?`
+    );
+    if (!confirmou) return;
+
+    conversasData = conversasData.filter(c => c.id !== activeConversaId);
+    activeConversaId = conversasData.length > 0 ? conversasData[0].id : null;
+    saveConversasData();
     renderInbox();
   };
 

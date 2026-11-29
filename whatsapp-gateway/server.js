@@ -1,15 +1,7 @@
 const express = require('express');
 const cors = require('cors');
-const qrcode = require('qrcode');
-const pino = require('pino');
 const path = require('path');
 const fs = require('fs');
-const {
-  default: makeWASocket,
-  DisconnectReason,
-  useMultiFileAuthState,
-  fetchLatestBaileysVersion
-} = require('@whiskeysockets/baileys');
 
 const app = express();
 const PORT = process.env.PORT || 8080;
@@ -18,10 +10,21 @@ const API_KEY = process.env.API_KEY || 'c7contempla_secret_key';
 app.use(cors({ origin: '*' }));
 app.use(express.json());
 
-// Armazenamento de instâncias em memória
-const instances = {};
+// Inicia o servidor HTTP IMEDIATAMENTE para que a porta 8080 fique aberta
+const server = app.listen(PORT, '0.0.0.0', () => {
+  console.log(`====================================================`);
+  console.log(`🚀 Evolution API Gateway (Baileys) rodando na porta ${PORT}`);
+  console.log(`🔑 API Key Padrão: ${API_KEY}`);
+  console.log(`📡 URL Local: http://localhost:${PORT}`);
+  console.log(`====================================================`);
+});
 
-// Auth middleware simples
+// Endpoint de saúde / ping imediato (sem auth para diagnósticos e túnel)
+app.get('/ping', (req, res) => {
+  res.json({ status: 'ok', timestamp: new Date().toISOString() });
+});
+
+// Auth middleware para endpoints de instância e mensagem
 const authMiddleware = (req, res, next) => {
   const reqApiKey = req.headers['apikey'] || req.query.apikey;
   if (API_KEY && reqApiKey && reqApiKey !== API_KEY) {
@@ -32,10 +35,41 @@ const authMiddleware = (req, res, next) => {
 
 app.use(authMiddleware);
 
+// Carregamento lazy do Baileys para não travar a inicialização do Node
+let baileysModule = null;
+let qrcodeModule = null;
+
+function loadBaileys() {
+  if (!baileysModule) {
+    baileysModule = require('@whiskeysockets/baileys');
+  }
+  if (!qrcodeModule) {
+    qrcodeModule = require('qrcode');
+  }
+  return { baileys: baileysModule, qrcode: qrcodeModule };
+}
+
+const instances = {};
+
+// Logger silencioso
+const silentLogger = {
+  level: 'silent',
+  trace: () => {},
+  debug: () => {},
+  info: () => {},
+  warn: () => {},
+  error: () => {},
+  fatal: () => {},
+  child: () => silentLogger
+};
+
 async function getOrCreateInstance(instanceName) {
   if (instances[instanceName]) {
     return instances[instanceName];
   }
+
+  const { baileys, qrcode } = loadBaileys();
+  const { default: makeWASocket, DisconnectReason, useMultiFileAuthState, fetchLatestBaileysVersion } = baileys;
 
   const authDir = path.join(__dirname, 'sessions', instanceName);
   if (!fs.existsSync(authDir)) {
@@ -43,7 +77,11 @@ async function getOrCreateInstance(instanceName) {
   }
 
   const { state, saveCreds } = await useMultiFileAuthState(authDir);
-  const { version } = await fetchLatestBaileysVersion();
+  let version = [2, 3000, 1015901307];
+  try {
+    const v = await fetchLatestBaileysVersion();
+    if (v && v.version) version = v.version;
+  } catch (e) {}
 
   const instData = {
     name: instanceName,
@@ -55,7 +93,7 @@ async function getOrCreateInstance(instanceName) {
 
   const sock = makeWASocket({
     version,
-    logger: pino({ level: 'silent' }),
+    logger: silentLogger,
     printQRInTerminal: true,
     auth: state,
     browser: ['ConsorcioOne', 'Chrome', '1.0.0']
@@ -82,13 +120,13 @@ async function getOrCreateInstance(instanceName) {
       const shouldReconnect = statusCode !== DisconnectReason.loggedOut;
       instData.status = 'close';
       instData.qrBase64 = null;
-      console.log(`[${instanceName}] Conexão fechada. Motivo:`, lastDisconnect?.error, 'Reconectar:', shouldReconnect);
+      console.log(`[${instanceName}] Conexão fechada. Reconectar:`, shouldReconnect);
 
       if (shouldReconnect) {
         delete instances[instanceName];
         setTimeout(() => getOrCreateInstance(instanceName), 3000);
       } else {
-        console.log(`[${instanceName}] Sessão finalizada (desconectado pelo usuário).`);
+        console.log(`[${instanceName}] Sessão desconectada pelo usuário.`);
         delete instances[instanceName];
       }
     } else if (connection === 'open') {
@@ -134,7 +172,6 @@ app.get('/instance/connect/:instance', async (req, res) => {
   try {
     const inst = await getOrCreateInstance(instance);
 
-    // Se já estiver conectado
     if (inst.status === 'open') {
       return res.json({
         instance: {
@@ -146,9 +183,8 @@ app.get('/instance/connect/:instance', async (req, res) => {
       });
     }
 
-    // Aguarda até 3 segundos se o QR Code ainda estiver sendo gerado
     let attempts = 0;
-    while (!inst.qrBase64 && inst.status !== 'open' && attempts < 15) {
+    while (!inst.qrBase64 && inst.status !== 'open' && attempts < 25) {
       await new Promise(r => setTimeout(r, 200));
       attempts++;
     }
@@ -207,17 +243,4 @@ app.post('/message/sendText/:instance', async (req, res) => {
     console.error(`[${instance}] Erro ao enviar mensagem para ${number}:`, err);
     res.status(500).json({ error: err.message });
   }
-});
-
-// Endpoint de saúde / ping
-app.get('/ping', (req, res) => {
-  res.json({ status: 'ok', timestamp: new Date().toISOString() });
-});
-
-app.listen(PORT, () => {
-  console.log(`====================================================`);
-  console.log(`🚀 Evolution API Gateway (Baileys) rodando na porta ${PORT}`);
-  console.log(`🔑 API Key Padrão: ${API_KEY}`);
-  console.log(`📡 URL Local: http://localhost:${PORT}`);
-  console.log(`====================================================`);
 });

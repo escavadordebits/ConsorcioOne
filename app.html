@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,13 +8,15 @@
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
   <title>Portal e Simulador | C7 Contempla V 1.1.1</title>
-  <meta name="description" content="Centralize e automatize a jornada de venda e atendimento de consórcios multimarcas com Inteligência Artificial.">
+  <meta name="description"
+    content="Centralize e automatize a jornada de venda e atendimento de consórcios multimarcas com Inteligência Artificial.">
   <meta name="robots" content="noindex, nofollow">
   <link rel="stylesheet" href="styles.css?v=20261123_v111">
 </head>
+
 <body>
 
-<div class="app-shell" id="app-shell">
+  <div class="app-shell" id="app-shell">
     <!-- BACKDROP MOBILE -->
     <div class="sidebar-backdrop" id="sidebar-backdrop" onclick="toggleSidebarMobile(false)"></div>
 
@@ -21,24 +24,31 @@
     <aside class="app-sidebar" id="app-sidebar">
       <div class="sidebar-header">
         <a class="sidebar-brand" id="sidebar-brand-btn" href="#">
-          <img id="sidebar-custom-logo-img" class="sidebar-brand-logo-img" src="images/c7_contempla_logo.png" alt="C7 Contempla">
+          <img id="sidebar-custom-logo-img" class="sidebar-brand-logo-img" src="images/c7_contempla_logo.png"
+            alt="C7 Contempla">
           <div class="sidebar-brand-icon" id="sidebar-default-icon" style="display: none;">C7</div>
           <div class="sidebar-brand-text" id="sidebar-brand-text" style="display: none;">
             <span class="sidebar-brand-title">C7 Contempla</span>
             <span class="sidebar-brand-subtitle">WhatsApp Flow & CRM</span>
           </div>
         </a>
-        <button type="button" class="sidebar-collapse-toggle" onclick="toggleSidebarMobile(false)" title="Recolher Menu">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></svg>
+        <button type="button" class="sidebar-collapse-toggle" onclick="toggleSidebarMobile(false)"
+          title="Recolher Menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="18" height="18" rx="2" />
+            <path d="M9 3v18" />
+          </svg>
         </button>
       </div>
 
       <!-- Seção da Conta (Inspirado no DINBOTFLOW: Connected Account) -->
       <div class="sidebar-account-section">
         <div class="sidebar-section-heading">CONTA WHATSAPP</div>
-        <div class="sidebar-account-row" onclick="openWhatsAppConfigModal(event)" title="Configurações da Conexão WhatsApp">
+        <div class="sidebar-account-row" onclick="openWhatsAppConfigModal(event)"
+          title="Configurações da Conexão WhatsApp">
           <div class="sidebar-avatar-wrap">
-            <img class="sidebar-account-avatar-img" src="images/rodrigo_porrino.png" alt="Rodrigo Porrino" onerror="this.style.display='none'; document.getElementById('sidebar-user-avatar-fallback').style.display='flex';">
+            <img class="sidebar-account-avatar-img" src="images/rodrigo_porrino.png" alt="Rodrigo Porrino"
+              onerror="this.style.display='none'; document.getElementById('sidebar-user-avatar-fallback').style.display='flex';">
             <div class="sidebar-avatar-fallback" id="sidebar-user-avatar-fallback" style="display: none;">RP</div>
           </div>
           <div class="sidebar-account-meta">
@@ -49,13 +59,20 @@
             </div>
           </div>
           <div class="sidebar-account-dropdown-icon">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="7 15 12 20 17 15"/><polyline points="7 9 12 4 17 9"/></svg>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="7 15 12 20 17 15" />
+              <polyline points="7 9 12 4 17 9" />
+            </svg>
           </div>
         </div>
 
         <!-- Safe Mode Pill -->
-        <div class="sidebar-safemode-pill" id="sidebar-safemode-btn" onclick="openWhatsAppConfigModal(event)" title="Modo Anti-Ban e Proteção Ativo">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+        <div class="sidebar-safemode-pill" id="sidebar-safemode-btn" onclick="openWhatsAppConfigModal(event)"
+          title="Modo Anti-Ban e Proteção Ativo">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            <polyline points="9 12 11 14 15 10" />
+          </svg>
           <span>Safe Mode On</span>
         </div>
 
@@ -72,41 +89,72 @@
         <div class="sidebar-section-heading">MENU</div>
 
         <a href="#portal" class="sidebar-nav-item active" id="nav-portal" data-view="portal">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16z"/><path d="M12 14l3-3"/><circle cx="12" cy="14" r="1.5"/></svg>
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16z" />
+            <path d="M12 14l3-3" />
+            <circle cx="12" cy="14" r="1.5" />
+          </svg>
           <span class="sidebar-nav-label">Painel</span>
         </a>
 
         <a href="#campanhas" class="sidebar-nav-item" id="nav-campanhas" data-view="campanhas">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+          </svg>
           <span class="sidebar-nav-label">Campanhas</span>
         </a>
 
         <a href="#inbox" class="sidebar-nav-item" id="nav-inbox" data-view="inbox">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+            <polyline points="22,6 12,13 2,6" />
+          </svg>
           <span class="sidebar-nav-label">Caixa de entrada</span>
           <span class="sidebar-badge-circle" id="sidebar-inbox-unread">9</span>
         </a>
 
         <a href="#crm" class="sidebar-nav-item" id="nav-crm" data-view="crm">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+          </svg>
           <span class="sidebar-nav-label">Contas</span>
         </a>
 
         <a href="#cartas" class="sidebar-nav-item" id="nav-cartas" data-view="cartas">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="8" r="7" />
+            <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88" />
+          </svg>
           <span class="sidebar-nav-label">Cartas Contempladas</span>
         </a>
 
         <a href="#configuracoes" class="sidebar-nav-item" id="nav-config" onclick="openUsersModal(event)">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3" />
+            <path
+              d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
           <span class="sidebar-nav-label">Configurações</span>
-          <svg class="sidebar-nav-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+          <svg class="sidebar-nav-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2.5">
+            <polyline points="9 18 15 12 9 6" />
+          </svg>
         </a>
 
         <a href="#whatsapp" class="sidebar-nav-item" id="nav-whatsapp-config" onclick="openWhatsAppConfigModal(event)">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="12 2 2 7 12 12 22 7 12 2" />
+            <polyline points="2 17 12 22 22 17" />
+            <polyline points="2 12 12 17 22 12" />
+          </svg>
           <span class="sidebar-nav-label">Conexão WhatsApp</span>
-          <svg class="sidebar-nav-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+          <svg class="sidebar-nav-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2.5">
+            <polyline points="9 18 15 12 9 6" />
+          </svg>
         </a>
       </nav>
     </aside>
@@ -116,8 +164,13 @@
       <!-- HEADER / TOPBAR -->
       <header class="app-topbar">
         <div class="topbar-left">
-          <button type="button" class="mobile-menu-toggle" id="mobile-menu-toggle" onclick="toggleSidebarMobile(true)" aria-label="Abrir Menu">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          <button type="button" class="mobile-menu-toggle" id="mobile-menu-toggle" onclick="toggleSidebarMobile(true)"
+            aria-label="Abrir Menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
           </button>
           <div class="topbar-breadcrumbs">
             <span style="color:var(--text-muted);">C7 Contempla</span>
@@ -134,19 +187,36 @@
             <span id="logo-text">C7 Contempla</span>
           </div>
 
-          <button type="button" id="btn-admin" class="btn btn-secondary btn-header" style="display: none;" onclick="openUsersModal(event)">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <button type="button" id="btn-admin" class="btn btn-secondary btn-header" style="display: none;"
+            onclick="openUsersModal(event)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+              <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+            </svg>
             Usuários
           </button>
-          
-          <input type="file" id="input-upload-logo" accept="image/png, image/jpeg, image/svg+xml, image/webp" style="display: none;">
-          <label for="input-upload-logo" id="btn-upload-logo" class="btn btn-secondary btn-header" style="display: none;" title="Upload ou substituição do logo da empresa">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+
+          <input type="file" id="input-upload-logo" accept="image/png, image/jpeg, image/svg+xml, image/webp"
+            style="display: none;">
+          <label for="input-upload-logo" id="btn-upload-logo" class="btn btn-secondary btn-header"
+            style="display: none;" title="Upload ou substituição do logo da empresa">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
             <span id="btn-upload-logo-text">Upload logo</span>
           </label>
 
-          <button type="button" id="btn-remove-logo" class="btn btn-secondary btn-header" style="display: none; color: #ef4444; border-color: rgba(239, 68, 68, 0.4);" title="Remover logo personalizado e restaurar padrão C7 Contempla" onclick="triggerRemoveLogo(event)">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+          <button type="button" id="btn-remove-logo" class="btn btn-secondary btn-header"
+            style="display: none; color: #ef4444; border-color: rgba(239, 68, 68, 0.4);"
+            title="Remover logo personalizado e restaurar padrão C7 Contempla" onclick="triggerRemoveLogo(event)">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="3 6 5 6 21 6" />
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+            </svg>
             Remover
           </button>
 
@@ -163,7 +233,11 @@
           <span id="user-email-display" style="display:none;"></span>
 
           <button type="button" id="btn-logout" class="btn btn-secondary btn-header" onclick="logoutApp(event)">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+              <polyline points="16 17 21 12 16 7" />
+              <line x1="21" y1="12" x2="9" y2="12" />
+            </svg>
             Sair
           </button>
         </div>
@@ -171,1104 +245,1346 @@
 
       <!-- SEÇÃO PRINCIPAL DO PORTAL (CLIENTE) -->
       <main id="view-portal" class="container">
-    
-    <!-- HERO PRINCIPAL -->
-    <section class="hero">
-      <div class="badge">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-        Consórcios Multimarcas 100% Digital
-      </div>
-      <h1>Planeje seu Futuro Sem Juros com IA</h1>
-      <p>Simule e compare em tempo real os melhores consórcios das principais administradoras brasileiras em poucos cliques.</p>
-    </section>
 
-    <!-- GRID DE SIMULAÇÃO -->
-    <div class="grid-2">
-      
-      <!-- CONTROLES DO SIMULADOR -->
-      <section class="glass-panel">
-        <div class="simulator-title">
-          <h3>O que você deseja conquistar?</h3>
-        </div>
-        
-        <!-- Categorias -->
-        <div class="category-selector">
-          <button class="category-btn active" data-category="AUTOMOVEL">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 1 13v3c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M9 17h6"/></svg>
-            Automóveis
-          </button>
-          <button class="category-btn" data-category="IMOVEL">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-            Imóveis
-          </button>
-          <button class="category-btn" data-category="SERVICO">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
-            Serviços
-          </button>
-          <button class="category-btn" data-category="ELETRO">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="2" y="3" width="20" height="15" rx="2" ry="2"/><line x1="12" y1="18" x2="12" y2="21"/><line x1="8" y1="21" x2="16" y2="21"/></svg>
-            Eletro
-          </button>
-        </div>
-
-        <!-- Sliders de Simulação -->
-        <div class="control-group">
-          <div class="control-label">
-            <span>Valor do Crédito</span>
-            <span id="val-credito" class="control-value">R$ 80.000,00</span>
+        <!-- HERO PRINCIPAL -->
+        <section class="hero">
+          <div class="badge">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+            </svg>
+            Consórcios Multimarcas 100% Digital
           </div>
-          <div class="slider-container">
-            <input type="range" id="slider-credito" class="slider" min="30000" max="300000" value="80000" step="5000">
-          </div>
-        </div>
+          <h1>Planeje seu Futuro Sem Juros com IA</h1>
+          <p>Simule e compare em tempo real os melhores consórcios das principais administradoras brasileiras em poucos
+            cliques.</p>
+        </section>
 
-        <div class="control-group">
-          <div class="control-label">
-            <span>Prazo Máximo de Pagamento</span>
-            <span id="val-prazo" class="control-value">60 meses</span>
-          </div>
-          <div class="slider-container">
-            <input type="range" id="slider-prazo" class="slider" min="12" max="100" value="60" step="1">
-          </div>
-        </div>
-      </section>
+        <!-- GRID DE SIMULAÇÃO -->
+        <div class="grid-2">
 
-      <!-- CARDS DE COMPARAÇÃO DE ADMINISTRADORAS -->
-      <section class="comparison-container" id="comparison-cards">
-        <!-- Renderizado dinamicamente pelo JS -->
-      </section>
+          <!-- CONTROLES DO SIMULADOR -->
+          <section class="glass-panel">
+            <div class="simulator-title">
+              <h3>O que você deseja conquistar?</h3>
+            </div>
 
-    </div>
-  </main>
+            <!-- Categorias -->
+            <div class="category-selector">
+              <button class="category-btn active" data-category="AUTOMOVEL">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                  <path
+                    d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 1 13v3c0 .6.4 1 1 1h2" />
+                  <circle cx="7" cy="17" r="2" />
+                  <circle cx="17" cy="17" r="2" />
+                  <path d="M9 17h6" />
+                </svg>
+                Automóveis
+              </button>
+              <button class="category-btn" data-category="IMOVEL">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                  <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                  <polyline points="9 22 9 12 15 12 15 22" />
+                </svg>
+                Imóveis
+              </button>
+              <button class="category-btn" data-category="SERVICO">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                  <rect x="2" y="7" width="20" height="14" rx="2" ry="2" />
+                  <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
+                </svg>
+                Serviços
+              </button>
+              <button class="category-btn" data-category="ELETRO">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                  <rect x="2" y="3" width="20" height="15" rx="2" ry="2" />
+                  <line x1="12" y1="18" x2="12" y2="21" />
+                  <line x1="8" y1="21" x2="16" y2="21" />
+                </svg>
+                Eletro
+              </button>
+            </div>
 
-  <!-- SEÇÃO DE CAMPANHAS WHATSAPP (INSPIRADA NO BOLTFLOW / DINBOTFLOW - PÁGINA 1 DO PDF) -->
-  <main id="view-campanhas" class="campanhas-section container" style="display: none;">
-    <!-- CABEÇALHO DE CAMPANHAS -->
-    <div class="campanhas-header">
-      <div class="campanhas-title-wrap">
-        <h2>
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0ea5e9" stroke-width="2.2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/><line x1="2" y1="8" x2="4" y2="8"/><line x1="20" y1="8" x2="22" y2="8"/></svg>
-          Campanhas WhatsApp
-        </h2>
-        <p>Acompanhe o funil de entrega, réguas de disparos e prospects abordados em tempo real.</p>
-      </div>
+            <!-- Sliders de Simulação -->
+            <div class="control-group">
+              <div class="control-label">
+                <span>Valor do Crédito</span>
+                <span id="val-credito" class="control-value">R$ 80.000,00</span>
+              </div>
+              <div class="slider-container">
+                <input type="range" id="slider-credito" class="slider" min="30000" max="300000" value="80000"
+                  step="5000">
+              </div>
+            </div>
 
-      <div class="campanhas-header-actions">
-        <!-- Seletor de Campanha Ativa -->
-        <select id="select-campanha-ativa" class="campanha-select-box" title="Filtrar por campanha">
-          <!-- Renderizado dinamicamente pelo JS -->
-        </select>
+            <div class="control-group">
+              <div class="control-label">
+                <span>Prazo Máximo de Pagamento</span>
+                <span id="val-prazo" class="control-value">60 meses</span>
+              </div>
+              <div class="slider-container">
+                <input type="range" id="slider-prazo" class="slider" min="12" max="100" value="60" step="1">
+              </div>
+            </div>
+          </section>
 
-        <span class="campanha-status-badge" id="badge-campanha-status">
-          <span style="width:7px; height:7px; border-radius:50%; background:#10b981;"></span>
-          <span id="text-campanha-status">Campanha Ativa</span>
-        </span>
-
-        <button type="button" class="btn btn-secondary" id="btn-toggle-campanha-pause" style="display:inline-flex; align-items:center; gap:0.4rem; font-size:0.85rem;">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
-          <span id="btn-pause-text">Pausar</span>
-        </button>
-
-        <button type="button" class="btn btn-primary" id="btn-open-criar-campanha" onclick="openCriarCampanhaModal(event)" style="display:inline-flex; align-items:center; gap:0.45rem; font-size:0.85rem; background:linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-          Criar Campanha
-        </button>
-      </div>
-    </div>
-
-    <!-- FUNIL DE PROGRESSO & RELATÓRIO DE DESEMPENHO (PÁGINA 1 DO PDF) -->
-    <div class="campanhas-funnel-grid">
-      <div class="funnel-card">
-        <div class="funnel-card-header">
-          <span class="funnel-card-title">Mensagens de Ações</span>
-          <div class="funnel-card-icon" style="color: #38bdf8;">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-          </div>
-        </div>
-        <div class="funnel-card-value" id="kpi-campanha-disparos">286</div>
-        <div class="funnel-progress-wrap">
-          <div class="funnel-progress-bar" id="bar-campanha-disparos" style="width: 100%; background: #0ea5e9;"></div>
-        </div>
-        <div class="funnel-card-sub">
-          <span>Total programado</span>
-          <span id="pct-campanha-disparos">100%</span>
-        </div>
-      </div>
-
-      <div class="funnel-card">
-        <div class="funnel-card-header">
-          <span class="funnel-card-title">Mensagens Entregues</span>
-          <div class="funnel-card-icon" style="color: #818cf8;">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
-          </div>
-        </div>
-        <div class="funnel-card-value" id="kpi-campanha-entregues">270</div>
-        <div class="funnel-progress-wrap">
-          <div class="funnel-progress-bar" id="bar-campanha-entregues" style="width: 94.4%; background: #6366f1;"></div>
-        </div>
-        <div class="funnel-card-sub">
-          <span>Taxa de entrega</span>
-          <span id="pct-campanha-entregues">94.4%</span>
-        </div>
-      </div>
-
-      <div class="funnel-card">
-        <div class="funnel-card-header">
-          <span class="funnel-card-title">Respostas Recebidas</span>
-          <div class="funnel-card-icon" style="color: #34d399;">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-          </div>
-        </div>
-        <div class="funnel-card-value" id="kpi-campanha-respostas" style="color: #34d399;">48</div>
-        <div class="funnel-progress-wrap">
-          <div class="funnel-progress-bar" id="bar-campanha-respostas" style="width: 17.7%; background: #10b981;"></div>
-        </div>
-        <div class="funnel-card-sub">
-          <span>Prospects engajados</span>
-          <span id="pct-campanha-respostas">17.7%</span>
-        </div>
-      </div>
-
-      <div class="funnel-card">
-        <div class="funnel-card-header">
-          <span class="funnel-card-title">Convertidos no CRM</span>
-          <div class="funnel-card-icon" style="color: #f472b6;">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-          </div>
-        </div>
-        <div class="funnel-card-value" id="kpi-campanha-conversoes" style="color: #f472b6;">14</div>
-        <div class="funnel-progress-wrap">
-          <div class="funnel-progress-bar" id="bar-campanha-conversoes" style="width: 29.1%; background: #ec4899;"></div>
-        </div>
-        <div class="funnel-card-sub">
-          <span>Das respostas</span>
-          <span id="pct-campanha-conversoes">29.1%</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- LISTA DE PROSPECTS DA CAMPANHA (PÁGINA 1 DO PDF) -->
-    <div class="prospects-container">
-      <div class="prospects-toolbar">
-        <div class="prospects-search">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input type="text" id="input-search-prospects" placeholder="Buscar prospect por nome ou WhatsApp...">
-        </div>
-
-        <div class="prospects-filter-tabs" id="prospects-filter-tabs">
-          <button type="button" class="prospects-filter-tab active" data-filter="TODOS">Todos (<span id="count-prospects-todos">0</span>)</button>
-          <button type="button" class="prospects-filter-tab" data-filter="RESPONDIDOS">Responderam (<span id="count-prospects-resp">0</span>)</button>
-          <button type="button" class="prospects-filter-tab" data-filter="ENVIADOS">1ª / 2ª Msg (<span id="count-prospects-env">0</span>)</button>
-          <button type="button" class="prospects-filter-tab" data-filter="PENDENTES">Pendentes (<span id="count-prospects-pend">0</span>)</button>
-        </div>
-      </div>
-
-      <div style="overflow-x: auto;">
-        <table class="prospects-table">
-          <thead>
-            <tr>
-              <th>Prospect</th>
-              <th>WhatsApp</th>
-              <th>Origem</th>
-              <th>Etapa da Régua</th>
-              <th>Status</th>
-              <th>Última Ação</th>
-              <th style="text-align: right;">Ações</th>
-            </tr>
-          </thead>
-          <tbody id="prospects-table-body">
+          <!-- CARDS DE COMPARAÇÃO DE ADMINISTRADORAS -->
+          <section class="comparison-container" id="comparison-cards">
             <!-- Renderizado dinamicamente pelo JS -->
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </main>
+          </section>
 
-  <!-- SEÇÃO DA CAIXA DE ENTRADA (INBOX WHATSAPP - PÁGINAS 1 E 2 DO PDF) -->
-  <main id="view-inbox" class="inbox-section" style="display: none;">
-    <!-- COLUNA DA ESQUERDA: LISTA DE CONVERSAS -->
-    <section class="inbox-conversations-pane">
-      <div class="inbox-pane-header">
-        <div class="inbox-pane-title-row">
-          <h3>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0ea5e9" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-            Caixa de entrada
-          </h3>
-          <span style="font-size:0.75rem; color:var(--text-muted);" id="inbox-total-conversations">0 conversas</span>
+        </div>
+      </main>
+
+      <!-- SEÇÃO DE CAMPANHAS WHATSAPP (INSPIRADA NO BOLTFLOW / DINBOTFLOW - PÁGINA 1 DO PDF) -->
+      <main id="view-campanhas" class="campanhas-section container" style="display: none;">
+        <!-- CABEÇALHO DE CAMPANHAS -->
+        <div class="campanhas-header">
+          <div class="campanhas-title-wrap">
+            <h2>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0ea5e9" stroke-width="2.2">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                <line x1="2" y1="8" x2="4" y2="8" />
+                <line x1="20" y1="8" x2="22" y2="8" />
+              </svg>
+              Campanhas WhatsApp
+            </h2>
+            <p>Acompanhe o funil de entrega, réguas de disparos e prospects abordados em tempo real.</p>
+          </div>
+
+          <div class="campanhas-header-actions">
+            <!-- Seletor de Campanha Ativa -->
+            <select id="select-campanha-ativa" class="campanha-select-box" title="Filtrar por campanha">
+              <!-- Renderizado dinamicamente pelo JS -->
+            </select>
+
+            <span class="campanha-status-badge" id="badge-campanha-status">
+              <span style="width:7px; height:7px; border-radius:50%; background:#10b981;"></span>
+              <span id="text-campanha-status">Campanha Ativa</span>
+            </span>
+
+            <button type="button" class="btn btn-secondary" id="btn-toggle-campanha-pause"
+              style="display:inline-flex; align-items:center; gap:0.4rem; font-size:0.85rem;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <rect x="6" y="4" width="4" height="16" />
+                <rect x="14" y="4" width="4" height="16" />
+              </svg>
+              <span id="btn-pause-text">Pausar</span>
+            </button>
+
+            <button type="button" class="btn btn-secondary" id="btn-delete-campanha"
+              onclick="excluirCampanhaAtiva()"
+              title="Excluir esta campanha e todas as suas mensagens da Caixa de Entrada"
+              style="display:inline-flex; align-items:center; gap:0.4rem; font-size:0.85rem; color:#f87171; border-color:rgba(239, 68, 68, 0.35); background:rgba(239, 68, 68, 0.1);">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <polyline points="3 6 5 6 21 6" />
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+              </svg>
+              <span>Excluir Campanha</span>
+            </button>
+
+            <button type="button" class="btn btn-primary" id="btn-open-criar-campanha"
+              onclick="openCriarCampanhaModal(event)"
+              style="display:inline-flex; align-items:center; gap:0.45rem; font-size:0.85rem; background:linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+              Criar Campanha
+            </button>
+          </div>
         </div>
 
-        <!-- Filtro por Campanha -->
-        <select id="inbox-select-campaign" class="inbox-campaign-filter" title="Filtrar por Campanha">
-          <option value="ALL">Todas as campanhas</option>
-        </select>
+        <!-- FUNIL DE PROGRESSO & RELATÓRIO DE DESEMPENHO (PÁGINA 1 DO PDF) -->
+        <div class="campanhas-funnel-grid">
+          <div class="funnel-card">
+            <div class="funnel-card-header">
+              <span class="funnel-card-title">Mensagens de Ações</span>
+              <div class="funnel-card-icon" style="color: #38bdf8;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="22" y1="2" x2="11" y2="13" />
+                  <polygon points="22 2 15 22 11 13 2 9 22 2" />
+                </svg>
+              </div>
+            </div>
+            <div class="funnel-card-value" id="kpi-campanha-disparos">286</div>
+            <div class="funnel-progress-wrap">
+              <div class="funnel-progress-bar" id="bar-campanha-disparos" style="width: 100%; background: #0ea5e9;">
+              </div>
+            </div>
+            <div class="funnel-card-sub">
+              <span>Total programado</span>
+              <span id="pct-campanha-disparos">100%</span>
+            </div>
+          </div>
 
-        <!-- Campo de Pesquisa -->
-        <div class="inbox-search-input">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input type="text" id="inbox-search-field" placeholder="Buscar mensagens ou contato...">
-        </div>
-      </div>
+          <div class="funnel-card">
+            <div class="funnel-card-header">
+              <span class="funnel-card-title">Mensagens Entregues</span>
+              <div class="funnel-card-icon" style="color: #818cf8;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+              </div>
+            </div>
+            <div class="funnel-card-value" id="kpi-campanha-entregues">270</div>
+            <div class="funnel-progress-wrap">
+              <div class="funnel-progress-bar" id="bar-campanha-entregues" style="width: 94.4%; background: #6366f1;">
+              </div>
+            </div>
+            <div class="funnel-card-sub">
+              <span>Taxa de entrega</span>
+              <span id="pct-campanha-entregues">94.4%</span>
+            </div>
+          </div>
 
-      <!-- Filtro Rápido (Chips) -->
-      <div class="inbox-chips-row">
-        <button type="button" class="inbox-chip active" data-inbox-filter="ALL">Todas</button>
-        <button type="button" class="inbox-chip" data-inbox-filter="UNREAD">Não lidas</button>
-        <button type="button" class="inbox-chip" data-inbox-filter="REPLIED">Respondidas</button>
-      </div>
+          <div class="funnel-card">
+            <div class="funnel-card-header">
+              <span class="funnel-card-title">Respostas Recebidas</span>
+              <div class="funnel-card-icon" style="color: #34d399;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                </svg>
+              </div>
+            </div>
+            <div class="funnel-card-value" id="kpi-campanha-respostas" style="color: #34d399;">48</div>
+            <div class="funnel-progress-wrap">
+              <div class="funnel-progress-bar" id="bar-campanha-respostas" style="width: 17.7%; background: #10b981;">
+              </div>
+            </div>
+            <div class="funnel-card-sub">
+              <span>Prospects engajados</span>
+              <span id="pct-campanha-respostas">17.7%</span>
+            </div>
+          </div>
 
-      <!-- Lista de Conversas -->
-      <div class="inbox-conversations-list" id="inbox-conversations-list">
-        <!-- Renderizado dinamicamente pelo JS -->
-      </div>
-    </section>
-
-    <!-- COLUNA DA DIREITA: CHAT E MENSAGENS -->
-    <section class="inbox-chat-pane" id="inbox-chat-pane">
-      <!-- Header do Chat Ativo -->
-      <div class="inbox-chat-header" id="inbox-chat-header" style="display: none;">
-        <div class="inbox-chat-header-user">
-          <div class="inbox-conv-avatar" id="inbox-active-avatar">CL</div>
-          <div class="inbox-chat-header-info">
-            <h4 id="inbox-active-name">Nome do Cliente</h4>
-            <div style="display:flex; align-items:center; gap:0.5rem; margin-top:0.15rem;">
-              <span id="inbox-active-phone">+55 (11) 98765-4321</span>
-              <span class="inbox-conv-campaign-tag" id="inbox-active-campaign-tag">Campanha Imóveis</span>
+          <div class="funnel-card">
+            <div class="funnel-card-header">
+              <span class="funnel-card-title">Convertidos no CRM</span>
+              <div class="funnel-card-icon" style="color: #f472b6;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polygon
+                    points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                </svg>
+              </div>
+            </div>
+            <div class="funnel-card-value" id="kpi-campanha-conversoes" style="color: #f472b6;">14</div>
+            <div class="funnel-progress-wrap">
+              <div class="funnel-progress-bar" id="bar-campanha-conversoes" style="width: 29.1%; background: #ec4899;">
+              </div>
+            </div>
+            <div class="funnel-card-sub">
+              <span>Das respostas</span>
+              <span id="pct-campanha-conversoes">29.1%</span>
             </div>
           </div>
         </div>
 
-        <div style="display: flex; align-items: center; gap: 0.65rem;">
-          <button type="button" class="btn btn-secondary" id="btn-inbox-open-crm" style="font-size:0.78rem; padding:0.35rem 0.75rem;" title="Abrir Lead no Painel CRM">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-            Ver no CRM
-          </button>
-        </div>
-      </div>
+        <!-- LISTA DE PROSPECTS DA CAMPANHA (PÁGINA 1 DO PDF) -->
+        <div class="prospects-container">
+          <div class="prospects-toolbar">
+            <div class="prospects-search">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              <input type="text" id="input-search-prospects" placeholder="Buscar prospect por nome ou WhatsApp...">
+            </div>
 
-      <!-- Mensagens da Conversa -->
-      <div class="inbox-chat-messages-scroll" id="inbox-chat-messages-scroll" style="display: none;">
-        <!-- Mensagens inseridas dinamicamente -->
-      </div>
+            <div class="prospects-filter-tabs" id="prospects-filter-tabs">
+              <button type="button" class="prospects-filter-tab active" data-filter="TODOS">Todos (<span
+                  id="count-prospects-todos">0</span>)</button>
+              <button type="button" class="prospects-filter-tab" data-filter="RESPONDIDOS">Responderam (<span
+                  id="count-prospects-resp">0</span>)</button>
+              <button type="button" class="prospects-filter-tab" data-filter="ENVIADOS">1ª / 2ª Msg (<span
+                  id="count-prospects-env">0</span>)</button>
+              <button type="button" class="prospects-filter-tab" data-filter="PENDENTES">Pendentes (<span
+                  id="count-prospects-pend">0</span>)</button>
+            </div>
+          </div>
 
-      <!-- Rodapé de Envio de Mensagem -->
-      <div class="inbox-chat-footer" id="inbox-chat-footer" style="display: none;">
-        <div class="quick-templates-bar">
-          <span style="font-size:0.7rem; color:var(--text-muted); align-self:center;">Templates:</span>
-          <button type="button" class="template-pill" data-template="Olá {nome}, vi seu interesse em cotas de consórcio. Qual valor de parcela fica ideal para seu orçamento?">Orçamento Parcela</button>
-          <button type="button" class="template-pill" data-template="Consigo para você uma simulação personalizada sem juros com taxa administrativa reduzida. Podemos falar agora?">Oferta Sem Juros</button>
-          <button type="button" class="template-pill" data-template="Olá! Temos cotas contempladas com liberação imediata disponíveis hoje. Quer receber a tabela?">Cartas Contempladas</button>
-        </div>
-
-        <div class="inbox-input-row">
-          <input type="text" id="inbox-chat-input" class="inbox-message-input" placeholder="Digite uma mensagem pelo WhatsApp oficial...">
-          <button type="button" id="btn-inbox-send" class="inbox-send-btn">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-            Enviar
-          </button>
-        </div>
-      </div>
-
-      <!-- Estado Vazio Inicial (como no print da Página 1 e 2 do PDF) -->
-      <div class="inbox-empty-state" id="inbox-empty-state">
-        <div class="inbox-empty-icon">
-          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-        </div>
-        <h4>Selecione uma conversa</h4>
-        <p>Escolha um prospect na lista à esquerda para ler a conversa e responder pelo WhatsApp integrado.</p>
-      </div>
-    </section>
-  </main>
-
-  <!-- SEÇÃO DE CRM (PAINEL INTERNO DO CONSULTOR) -->
-  <main id="view-crm" class="crm-section container">
-    <div class="crm-header">
-      <div>
-        <h2>Painel Comercial de Leads</h2>
-        <p style="color:var(--text-muted); font-size:0.9rem;">Gerencie propostas, interações de IA e validação OCR de documentos.</p>
-      </div>
-      <button type="button" class="btn btn-primary" id="btn-add-lead-crm" style="display: flex; align-items: center; gap: 0.4rem; padding: 0.5rem 1rem; font-size: 0.85rem;" title="Cadastrar novo lead no CRM">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-        Novo Lead
-      </button>
-    </div>
-
-    <!-- SELETOR RÁPIDO DE COLUNAS NO MOBILE -->
-    <div class="kanban-mobile-tabs" id="kanban-mobile-tabs">
-      <button type="button" class="kanban-tab-btn active" data-col="all">Todas as Etapas</button>
-      <button type="button" class="kanban-tab-btn" data-col="column-novo">Novos</button>
-      <button type="button" class="kanban-tab-btn" data-col="column-atendimento">Atendimento</button>
-      <button type="button" class="kanban-tab-btn" data-col="column-qualificado">Qualificados</button>
-      <button type="button" class="kanban-tab-btn" data-col="column-proposta">Propostas</button>
-      <button type="button" class="kanban-tab-btn" data-col="column-vendido">Vendidos</button>
-    </div>
-
-    <!-- TABULEIRO KANBAN -->
-    <div class="kanban-board">
-      
-      <!-- Coluna: Novo -->
-      <div class="kanban-column" id="column-novo">
-        <div class="kanban-column-header">
-          <span class="kanban-column-title">Novos Leads</span>
-          <div class="kanban-header-actions">
-            <span class="lead-count">0</span>
-            <button type="button" class="btn-add-lead-column" data-status="NOVO" data-title="Novos Leads" title="Adicionar lead em Novos Leads" aria-label="Adicionar lead em Novos Leads">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            </button>
+          <div style="overflow-x: auto;">
+            <table class="prospects-table">
+              <thead>
+                <tr>
+                  <th>Prospect</th>
+                  <th>WhatsApp</th>
+                  <th>Origem</th>
+                  <th>Etapa da Régua</th>
+                  <th>Status</th>
+                  <th>Última Ação</th>
+                  <th style="text-align: right;">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="prospects-table-body">
+                <!-- Renderizado dinamicamente pelo JS -->
+              </tbody>
+            </table>
           </div>
         </div>
-        <div class="kanban-cards"></div>
-      </div>
+      </main>
 
-      <!-- Coluna: Em Atendimento -->
-      <div class="kanban-column" id="column-atendimento">
-        <div class="kanban-column-header">
-          <span class="kanban-column-title">Em Atendimento</span>
-          <div class="kanban-header-actions">
-            <span class="lead-count">0</span>
-            <button type="button" class="btn-add-lead-column" data-status="EM_ATENDIMENTO" data-title="Em Atendimento" title="Adicionar lead em Em Atendimento" aria-label="Adicionar lead em Em Atendimento">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            </button>
-          </div>
-        </div>
-        <div class="kanban-cards"></div>
-      </div>
+      <!-- SEÇÃO DA CAIXA DE ENTRADA (INBOX WHATSAPP - PÁGINAS 1 E 2 DO PDF) -->
+      <main id="view-inbox" class="inbox-section" style="display: none;">
+        <!-- COLUNA DA ESQUERDA: LISTA DE CONVERSAS -->
+        <section class="inbox-conversations-pane">
+          <div class="inbox-pane-header">
+            <div class="inbox-pane-title-row">
+              <h3>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0ea5e9" stroke-width="2.2">
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                </svg>
+                Caixa de entrada
+              </h3>
+              <span style="font-size:0.75rem; color:var(--text-muted);" id="inbox-total-conversations">0
+                conversas</span>
+            </div>
 
-      <!-- Coluna: Qualificado -->
-      <div class="kanban-column" id="column-qualificado">
-        <div class="kanban-column-header">
-          <span class="kanban-column-title">Qualificados</span>
-          <div class="kanban-header-actions">
-            <span class="lead-count">0</span>
-            <button type="button" class="btn-add-lead-column" data-status="QUALIFICADO" data-title="Qualificados" title="Adicionar lead em Qualificados" aria-label="Adicionar lead em Qualificados">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            </button>
-          </div>
-        </div>
-        <div class="kanban-cards"></div>
-      </div>
-
-      <!-- Coluna: Proposta Enviada -->
-      <div class="kanban-column" id="column-proposta">
-        <div class="kanban-column-header">
-          <span class="kanban-column-title">Proposta Enviada</span>
-          <div class="kanban-header-actions">
-            <span class="lead-count">0</span>
-            <button type="button" class="btn-add-lead-column" data-status="PROPOSTA_ENVIADA" data-title="Proposta Enviada" title="Adicionar lead em Proposta Enviada" aria-label="Adicionar lead em Proposta Enviada">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            </button>
-          </div>
-        </div>
-        <div class="kanban-cards"></div>
-      </div>
-
-      <!-- Coluna: Vendido -->
-      <div class="kanban-column" id="column-vendido">
-        <div class="kanban-column-header">
-          <span class="kanban-column-title">Vendido / Ativo</span>
-          <div class="kanban-header-actions">
-            <span class="lead-count">0</span>
-            <button type="button" class="btn-add-lead-column" data-status="VENDIDO" data-title="Vendido / Ativo" title="Adicionar lead em Vendido / Ativo" aria-label="Adicionar lead em Vendido / Ativo">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            </button>
-          </div>
-        </div>
-        <div class="kanban-cards"></div>
-      </div>
-
-    </div>
-  </main>
-
-  <!-- SEÇÃO DE CARTAS CONTEMPLADAS (CATÁLOGO & GESTÃO) -->
-  <main id="view-cartas" class="cartas-section container">
-    <!-- CABEÇALHO DA SEÇÃO -->
-    <div class="cartas-top-header">
-      <div>
-        <h2>
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-          Cartas Contempladas
-        </h2>
-        <p style="color:var(--text-muted); font-size:0.92rem; margin-top:0.25rem;">
-          Cotas contempladas com crédito imediato para compra ou negociação. Atualização semanal.
-        </p>
-      </div>
-
-      <!-- Ações Administrativas (Visíveis para ADM / OPERADOR) -->
-      <div class="cartas-admin-buttons" id="cartas-admin-actions" style="display: none;">
-        <button type="button" class="btn btn-primary" id="btn-open-import-cartas" style="background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%); display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.85rem;">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          Importar Planilha
-        </button>
-        <button type="button" class="btn btn-secondary" id="btn-add-carta" style="display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.85rem;">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-          Nova Carta
-        </button>
-        <button type="button" class="btn btn-secondary" id="btn-load-default-cartas" title="Carregar modelo de CartasContempladas.xls da pasta artefatos" style="display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.85rem;">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#eab308" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-          Carregar Modelo
-        </button>
-        <button type="button" class="btn btn-secondary" id="btn-export-cartas-csv" style="display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.85rem;" title="Exportar dados filtrados em CSV">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-          Exportar
-        </button>
-      </div>
-    </div>
-
-    <!-- CARDS DE ESTATÍSTICAS KPI -->
-    <div class="cartas-kpi-grid">
-      <div class="cartas-kpi-card">
-        <div class="kpi-icon-box kpi-icon-total">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
-        </div>
-        <div class="kpi-data-box">
-          <span class="kpi-label">Total de Cartas</span>
-          <span class="kpi-value" id="kpi-total-cartas">0</span>
-        </div>
-      </div>
-      <div class="cartas-kpi-card">
-        <div class="kpi-icon-box kpi-icon-disp">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-        </div>
-        <div class="kpi-data-box">
-          <span class="kpi-label">Disponíveis</span>
-          <span class="kpi-value" id="kpi-disp-cartas" style="color: #34d399;">0</span>
-        </div>
-      </div>
-      <div class="cartas-kpi-card">
-        <div class="kpi-icon-box kpi-icon-res">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-        </div>
-        <div class="kpi-data-box">
-          <span class="kpi-label">Reservadas</span>
-          <span class="kpi-value" id="kpi-res-cartas" style="color: #fbbf24;">0</span>
-        </div>
-      </div>
-      <div class="cartas-kpi-card">
-        <div class="kpi-icon-box kpi-icon-vol">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-        </div>
-        <div class="kpi-data-box">
-          <span class="kpi-label">Volume de Crédito</span>
-          <span class="kpi-value" id="kpi-vol-credito" style="font-size: 1.15rem; color: #a78bfa;">R$ 0,00</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- PAINEL DE PESQUISA E FILTROS -->
-    <div class="cartas-filters-container">
-      <div class="cartas-filters-grid">
-        <!-- Filtro Cód. Cota -->
-        <div class="filter-item">
-          <label for="filter-cod-cota">Cód. Cota</label>
-          <div class="filter-input-wrap">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input type="text" id="filter-cod-cota" class="form-input" placeholder="Ex: 1199..." autocomplete="off">
-          </div>
-        </div>
-
-        <!-- Filtro Categoria -->
-        <div class="filter-item">
-          <label for="filter-categoria">Categoria</label>
-          <select id="filter-categoria" class="form-input">
-            <option value="">Todas as Categorias</option>
-            <option value="Imóvel">Imóvel</option>
-            <option value="Veículo">Veículo</option>
-          </select>
-        </div>
-
-        <!-- Filtro Administradora -->
-        <div class="filter-item">
-          <label for="filter-administradora">Administradora</label>
-          <select id="filter-administradora" class="form-input">
-            <option value="">Todas as Administradoras</option>
-            <!-- Preenchido dinamicamente -->
-          </select>
-        </div>
-
-        <!-- Filtro Status -->
-        <div class="filter-item">
-          <label for="filter-status">Status</label>
-          <select id="filter-status" class="form-input">
-            <option value="">Todos os Status</option>
-            <option value="Disponível">Disponível</option>
-            <option value="Reservada">Reservada</option>
-            <option value="Vendida">Vendida</option>
-          </select>
-        </div>
-
-        <!-- Ordenação -->
-        <div class="filter-item">
-          <label for="filter-order">Ordenar por</label>
-          <select id="filter-order" class="form-input">
-            <option value="cod_desc">Cód. Cota (Maior)</option>
-            <option value="cod_asc">Cód. Cota (Menor)</option>
-            <option value="credito_desc">Maior Crédito</option>
-            <option value="credito_asc">Menor Crédito</option>
-            <option value="entrada_asc">Menor Entrada</option>
-            <option value="entrada_desc">Maior Entrada</option>
-            <option value="parcela_asc">Menor Parcela</option>
-          </select>
-        </div>
-
-        <!-- Ação Limpar Filtros -->
-        <div class="cartas-filters-actions">
-          <button type="button" id="btn-clear-filters" class="btn-filter-clear" title="Redefinir todos os filtros">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
-            Limpar
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- BARRA DE AÇÕES EM LOTE (BATCH BAR) -->
-    <div class="cartas-batch-toolbar" id="cartas-batch-toolbar">
-      <div class="batch-info">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-        <span id="batch-selected-count">0</span> cartas selecionadas
-      </div>
-      <div class="batch-actions">
-        <button type="button" class="btn btn-secondary" id="btn-batch-status" style="font-size:0.82rem; padding:0.4rem 0.8rem;">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-          Alterar Status em Lote
-        </button>
-        <button type="button" class="btn btn-secondary" id="btn-batch-delete" style="font-size:0.82rem; padding:0.4rem 0.8rem; color:#ef4444; border-color:rgba(239, 68, 68, 0.4);">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-          Excluir Selecionadas
-        </button>
-        <button type="button" class="btn btn-secondary" id="btn-batch-clear" style="font-size:0.82rem; padding:0.4rem 0.6rem;">
-          Desmarcar
-        </button>
-      </div>
-    </div>
-
-    <!-- TABELA DE DADOS -->
-    <div class="cartas-table-container">
-      <table class="cartas-table" id="table-cartas">
-        <thead>
-          <tr>
-            <th style="width: 40px; text-align: center;" id="th-check-all">
-              <input type="checkbox" id="check-select-all" title="Selecionar todas nesta página">
-            </th>
-            <th style="width: 100px;">Cód. Cota</th>
-            <th>Categoria</th>
-            <th>Administradora</th>
-            <th>Crédito</th>
-            <th>Entrada</th>
-            <th>Parcelas</th>
-            <th>Saldo Devedor</th>
-            <th>Status</th>
-            <th style="text-align: right; min-width: 170px;">Negociação & Ações</th>
-          </tr>
-        </thead>
-        <tbody id="cartas-tbody">
-          <!-- Renderizado via JS -->
-        </tbody>
-      </table>
-    </div>
-
-    <!-- BARRA DE PAGINAÇÃO -->
-    <div class="cartas-pagination-bar">
-      <div class="pagination-info" id="cartas-pagination-info">
-        Exibindo 0 de 0 cartas contempladas
-      </div>
-      <div style="display: flex; align-items: center; gap: 1rem;">
-        <div style="display: flex; align-items: center; gap: 0.4rem; font-size: 0.82rem; color: var(--text-muted);">
-          <span>Por página:</span>
-          <select id="cartas-page-size" class="form-input" style="width: 75px; padding: 0.3rem 0.5rem; height: 32px;">
-            <option value="25" selected>25</option>
-            <option value="50">50</option>
-            <option value="100">100</option>
-          </select>
-        </div>
-        <div class="pagination-controls" id="cartas-pagination-controls">
-          <!-- Botoes de pagina gerados pelo JS -->
-        </div>
-      </div>
-    </div>
-  </main>
-
-  <!-- FLOATING CHAT WIDGET DA IA -->
-  <div class="chat-widget">
-    <div class="chat-window" id="chat-window">
-      <div class="chat-header">
-        <div class="chat-header-info">
-          <div class="chat-avatar">AI</div>
-          <div class="chat-title">
-            <h4>Assistente Virtual</h4>
-            <span class="chat-status">Online</span>
-          </div>
-        </div>
-        <button class="chat-close" id="chat-close">&times;</button>
-      </div>
-      <div class="chat-messages" id="chat-messages">
-        <!-- Mensagens inseridas pelo JS -->
-      </div>
-      <div class="chat-input-area">
-        <input type="text" class="chat-input" id="chat-input" placeholder="Tire dúvidas sobre lances, taxas ou simule...">
-        <button class="chat-send-btn" id="chat-send-btn">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-        </button>
-      </div>
-    </div>
-    <button class="chat-trigger" id="chat-trigger" title="Conversar no WhatsApp (+55 21 99822-8936)" aria-label="Iniciar conversa no WhatsApp">
-      <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor">
-        <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2zm5.8 14.16c-.24.68-1.4 1.25-1.92 1.33-.51.08-1.16.12-3.76-.92-3.32-1.33-5.47-4.71-5.63-4.93-.16-.22-1.34-1.78-1.34-3.4 0-1.62.85-2.42 1.15-2.75.31-.33.68-.41.9-.41.22 0 .45 0 .65.01.21.01.49-.08.77.58.28.68.96 2.34 1.05 2.51.09.17.15.38.03.61-.12.23-.18.37-.36.57-.18.2-.38.45-.54.6-.18.17-.37.35-.16.71.21.36.93 1.53 2 2.48 1.37 1.22 2.53 1.6 2.89 1.78.36.18.57.15.78-.09.21-.24.9-1.05 1.14-1.41.24-.36.48-.3.8-.18.32.12 2.03.96 2.38 1.13.35.17.58.26.66.4.08.14.08.82-.16 1.5z"/>
-      </svg>
-    </button>
-  </div>
-
-  <!-- BACKDROP OVERLAY PARA DETALHES DO LEAD -->
-  <div class="lead-panel-backdrop" id="lead-panel-backdrop"></div>
-
-  <!-- SLIDE OVER PANEL: DETALHES DO LEAD NO CRM -->
-  <div class="lead-panel" id="lead-panel">
-    <div class="lead-panel-header">
-      <h3 id="lead-panel-name">Nome do Lead</h3>
-      <button class="chat-close" id="close-lead-panel" style="color:var(--text-main); font-size:1.75rem;">&times;</button>
-    </div>
-    <div class="lead-panel-body">
-      
-      <!-- Detalhes do Contrato Simulados -->
-      <div class="lead-detail-section">
-        <h4>Dados Cadastrais e Proposta</h4>
-        <div id="lead-details-box">
-          <!-- Detalhes inseridos por JS -->
-        </div>
-      </div>
-
-      <!-- Arquivos e Documentos -->
-      <div class="lead-detail-section">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
-          <h4 style="margin: 0;">Validação Documental (OCR + IA)</h4>
-          <input type="file" id="lead-doc-upload-input" accept="image/png, image/jpeg, image/webp, application/pdf" style="display: none;">
-          <label for="lead-doc-upload-input" id="btn-anexar-doc" class="btn btn-secondary btn-sm" style="padding: 0.35rem 0.7rem; font-size: 0.75rem; display: flex; align-items: center; gap: 0.35rem; cursor: pointer;" title="Anexar novo documento">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
-            Anexar Documento
-          </label>
-        </div>
-        <div id="lead-panel-docs-box">
-          <!-- Docs inseridos por JS -->
-        </div>
-      </div>
-
-      <!-- Ações de Admin -->
-      <button class="btn btn-primary w-full" id="lead-panel-edit-btn" style="margin-bottom: 0.5rem;">
-        Editar Lead
-      </button>
-      <button class="btn btn-secondary w-full" id="lead-panel-delete-btn" style="border-color:#ef4444; color:#ef4444;">
-        Excluir Lead
-      </button>
-
-    </div>
-  </div>
-
-  <!-- MODAL DE PRÉ-CADASTRO E REGRAS DE NEGÓCIO -->
-  <div class="modal-overlay" id="pre-cadastro-modal">
-    <div class="modal-content">
-      <button class="modal-close" id="close-modal">&times;</button>
-      <h3 id="modal-lead-title" style="margin-bottom:0.5rem; font-family:var(--font-title);">Solicitar Pré-Cadastro</h3>
-      <p id="modal-lead-subtitle" style="color:var(--text-muted); font-size:0.85rem; margin-bottom:1.5rem;">Preencha os dados abaixo para gerar sua pré-proposta e enviar para a administradora escolhida.</p>
-      
-      <form id="form-pre-cadastro">
-        <input type="hidden" id="selected-adm">
-        
-        <!-- Seleção de Etapa no Funil (Visível no CRM) -->
-        <div class="form-group" id="group-lead-status" style="display: none;">
-          <label class="form-label" for="reg-status">Etapa do Funil (Coluna)</label>
-          <select class="form-input" id="reg-status" name="status">
-            <option value="NOVO">Novos Leads</option>
-            <option value="EM_ATENDIMENTO">Em Atendimento</option>
-            <option value="QUALIFICADO">Qualificados</option>
-            <option value="PROPOSTA_ENVIADA">Proposta Enviada</option>
-            <option value="VENDIDO">Vendido / Ativo</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label class="form-label">Tipos de Consórcio de Interesse</label>
-          <div style="display: flex; gap: 1rem; flex-wrap: wrap;" id="pre-cadastro-tipos">
-            <label style="display: flex; align-items: center; gap: 0.3rem;"><input type="checkbox" name="tipo_consorcio" value="AUTOMOVEL"> Automóvel</label>
-            <label style="display: flex; align-items: center; gap: 0.3rem;"><input type="checkbox" name="tipo_consorcio" value="IMOVEL"> Imóvel</label>
-            <label style="display: flex; align-items: center; gap: 0.3rem;"><input type="checkbox" name="tipo_consorcio" value="SERVICO"> Serviço</label>
-            <label style="display: flex; align-items: center; gap: 0.3rem;"><input type="checkbox" name="tipo_consorcio" value="ELETRO"> Eletro</label>
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label class="form-label" for="reg-nome">Nome Completo</label>
-          <input class="form-input" type="text" id="reg-nome" name="nome" placeholder="Seu nome completo" required>
-        </div>
-
-        <div class="form-group">
-          <label class="form-label" for="reg-cpf">CPF/CNPJ</label>
-          <input class="form-input" type="text" id="reg-cpf" name="cpf" placeholder="000.000.000-00" required>
-        </div>
-
-        <div class="form-group">
-          <label class="form-label" for="reg-email">E-mail corporativo/pessoal</label>
-          <input class="form-input" type="email" id="reg-email" name="email" placeholder="nome@provedor.com" required>
-        </div>
-
-        <div class="form-group">
-          <label class="form-label" for="reg-tel">Telefone (WhatsApp)</label>
-          <input class="form-input" type="tel" id="reg-tel" name="telefone" placeholder="(DD) 99999-9999" required>
-        </div>
-
-        <div class="form-group">
-          <label class="form-label" for="reg-renda">Renda Mensal Declarada (R$)</label>
-          <input class="form-input" type="number" id="reg-renda" name="renda" placeholder="Ex: 3500" required>
-        </div>
-
-        <!-- Campos de Proposta / Administradora (Opcionais no CRM) -->
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;" id="row-lead-credito-adm">
-          <div class="form-group">
-            <label class="form-label" for="reg-credito">Valor do Crédito (R$)</label>
-            <input class="form-input" type="number" id="reg-credito" name="valor_credito" placeholder="Ex: 80000" step="5000">
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="reg-adm-select">Administradora</label>
-            <select class="form-input" id="reg-adm-select" name="administradora_select">
-              <option value="Itaú Consórcios">Itaú Consórcios</option>
-              <option value="Porto Seguro">Porto Seguro</option>
-              <option value="Consórcio Caixa">Consórcio Caixa</option>
-              <option value="Santander Consórcios">Santander Consórcios</option>
-              <option value="Bradesco Consórcios">Bradesco Consórcios</option>
-              <option value="Consórcio Geral">Consórcio Geral</option>
+            <!-- Filtro por Campanha -->
+            <select id="inbox-select-campaign" class="inbox-campaign-filter" title="Filtrar por Campanha">
+              <option value="ALL">Todas as campanhas</option>
             </select>
+
+            <!-- Campo de Pesquisa -->
+            <div class="inbox-search-input">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              <input type="text" id="inbox-search-field" placeholder="Buscar mensagens ou contato...">
+            </div>
+          </div>
+
+          <!-- Filtro Rápido (Chips) -->
+          <div class="inbox-chips-row">
+            <button type="button" class="inbox-chip active" data-inbox-filter="ALL">Todas</button>
+            <button type="button" class="inbox-chip" data-inbox-filter="UNREAD">Não lidas</button>
+            <button type="button" class="inbox-chip" data-inbox-filter="REPLIED">Respondidas</button>
+          </div>
+
+          <!-- Lista de Conversas -->
+          <div class="inbox-conversations-list" id="inbox-conversations-list">
+            <!-- Renderizado dinamicamente pelo JS -->
+          </div>
+        </section>
+
+        <!-- COLUNA DA DIREITA: CHAT E MENSAGENS -->
+        <section class="inbox-chat-pane" id="inbox-chat-pane">
+          <!-- Header do Chat Ativo -->
+          <div class="inbox-chat-header" id="inbox-chat-header" style="display: none;">
+            <div class="inbox-chat-header-user">
+              <div class="inbox-conv-avatar" id="inbox-active-avatar">CL</div>
+              <div class="inbox-chat-header-info">
+                <h4 id="inbox-active-name">Nome do Cliente</h4>
+                <div style="display:flex; align-items:center; gap:0.5rem; margin-top:0.15rem;">
+                  <span id="inbox-active-phone">+55 (11) 98765-4321</span>
+                  <span class="inbox-conv-campaign-tag" id="inbox-active-campaign-tag">Campanha Imóveis</span>
+                </div>
+              </div>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 0.65rem;">
+              <button type="button" class="btn btn-secondary" id="btn-inbox-open-crm"
+                style="font-size:0.78rem; padding:0.35rem 0.75rem;" title="Abrir Lead no Painel CRM">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                  <polyline points="15 3 21 3 21 9" />
+                  <line x1="10" y1="14" x2="21" y2="3" />
+                </svg>
+                Ver no CRM
+              </button>
+              <button type="button" class="btn btn-secondary" id="btn-inbox-delete-conv"
+                onclick="excluirConversaAtiva()"
+                style="font-size:0.78rem; padding:0.35rem 0.75rem; color:#f87171; border-color:rgba(239, 68, 68, 0.35); background:rgba(239, 68, 68, 0.1);"
+                title="Excluir esta conversa e suas mensagens">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <polyline points="3 6 5 6 21 6" />
+                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                </svg>
+                Excluir Conversa
+              </button>
+            </div>
+          </div>
+
+          <!-- Mensagens da Conversa -->
+          <div class="inbox-chat-messages-scroll" id="inbox-chat-messages-scroll" style="display: none;">
+            <!-- Mensagens inseridas dinamicamente -->
+          </div>
+
+          <!-- Rodapé de Envio de Mensagem -->
+          <div class="inbox-chat-footer" id="inbox-chat-footer" style="display: none;">
+            <div class="quick-templates-bar">
+              <span style="font-size:0.7rem; color:var(--text-muted); align-self:center;">Templates:</span>
+              <button type="button" class="template-pill"
+                data-template="Olá {nome}, vi seu interesse em cotas de consórcio. Qual valor de parcela fica ideal para seu orçamento?">Orçamento
+                Parcela</button>
+              <button type="button" class="template-pill"
+                data-template="Consigo para você uma simulação personalizada sem juros com taxa administrativa reduzida. Podemos falar agora?">Oferta
+                Sem Juros</button>
+              <button type="button" class="template-pill"
+                data-template="Olá! Temos cotas contempladas com liberação imediata disponíveis hoje. Quer receber a tabela?">Cartas
+                Contempladas</button>
+            </div>
+
+            <div class="inbox-input-row">
+              <input type="text" id="inbox-chat-input" class="inbox-message-input"
+                placeholder="Digite uma mensagem pelo WhatsApp oficial...">
+              <button type="button" id="btn-inbox-send" class="inbox-send-btn">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <line x1="22" y1="2" x2="11" y2="13" />
+                  <polygon points="22 2 15 22 11 13 2 9 22 2" />
+                </svg>
+                Enviar
+              </button>
+            </div>
+          </div>
+
+          <!-- Estado Vazio Inicial (como no print da Página 1 e 2 do PDF) -->
+          <div class="inbox-empty-state" id="inbox-empty-state">
+            <div class="inbox-empty-icon">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+              </svg>
+            </div>
+            <h4>Selecione uma conversa</h4>
+            <p>Escolha um prospect na lista à esquerda para ler a conversa e responder pelo WhatsApp integrado.</p>
+          </div>
+        </section>
+      </main>
+
+      <!-- SEÇÃO DE CRM (PAINEL INTERNO DO CONSULTOR) -->
+      <main id="view-crm" class="crm-section container">
+        <div class="crm-header">
+          <div>
+            <h2>Painel Comercial de Leads</h2>
+            <p style="color:var(--text-muted); font-size:0.9rem;">Gerencie propostas, interações de IA e validação OCR
+              de documentos.</p>
+          </div>
+          <button type="button" class="btn btn-primary" id="btn-add-lead-crm"
+            style="display: flex; align-items: center; gap: 0.4rem; padding: 0.5rem 1rem; font-size: 0.85rem;"
+            title="Cadastrar novo lead no CRM">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <line x1="12" y1="5" x2="12" y2="19" />
+              <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+            Novo Lead
+          </button>
+        </div>
+
+        <!-- SELETOR RÁPIDO DE COLUNAS NO MOBILE -->
+        <div class="kanban-mobile-tabs" id="kanban-mobile-tabs">
+          <button type="button" class="kanban-tab-btn active" data-col="all">Todas as Etapas</button>
+          <button type="button" class="kanban-tab-btn" data-col="column-novo">Novos</button>
+          <button type="button" class="kanban-tab-btn" data-col="column-atendimento">Atendimento</button>
+          <button type="button" class="kanban-tab-btn" data-col="column-qualificado">Qualificados</button>
+          <button type="button" class="kanban-tab-btn" data-col="column-proposta">Propostas</button>
+          <button type="button" class="kanban-tab-btn" data-col="column-vendido">Vendidos</button>
+        </div>
+
+        <!-- TABULEIRO KANBAN -->
+        <div class="kanban-board">
+
+          <!-- Coluna: Novo -->
+          <div class="kanban-column" id="column-novo">
+            <div class="kanban-column-header">
+              <span class="kanban-column-title">Novos Leads</span>
+              <div class="kanban-header-actions">
+                <span class="lead-count">0</span>
+                <button type="button" class="btn-add-lead-column" data-status="NOVO" data-title="Novos Leads"
+                  title="Adicionar lead em Novos Leads" aria-label="Adicionar lead em Novos Leads">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <line x1="12" y1="5" x2="12" y2="19" />
+                    <line x1="5" y1="12" x2="19" y2="12" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div class="kanban-cards"></div>
+          </div>
+
+          <!-- Coluna: Em Atendimento -->
+          <div class="kanban-column" id="column-atendimento">
+            <div class="kanban-column-header">
+              <span class="kanban-column-title">Em Atendimento</span>
+              <div class="kanban-header-actions">
+                <span class="lead-count">0</span>
+                <button type="button" class="btn-add-lead-column" data-status="EM_ATENDIMENTO"
+                  data-title="Em Atendimento" title="Adicionar lead em Em Atendimento"
+                  aria-label="Adicionar lead em Em Atendimento">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <line x1="12" y1="5" x2="12" y2="19" />
+                    <line x1="5" y1="12" x2="19" y2="12" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div class="kanban-cards"></div>
+          </div>
+
+          <!-- Coluna: Qualificado -->
+          <div class="kanban-column" id="column-qualificado">
+            <div class="kanban-column-header">
+              <span class="kanban-column-title">Qualificados</span>
+              <div class="kanban-header-actions">
+                <span class="lead-count">0</span>
+                <button type="button" class="btn-add-lead-column" data-status="QUALIFICADO" data-title="Qualificados"
+                  title="Adicionar lead em Qualificados" aria-label="Adicionar lead em Qualificados">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <line x1="12" y1="5" x2="12" y2="19" />
+                    <line x1="5" y1="12" x2="19" y2="12" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div class="kanban-cards"></div>
+          </div>
+
+          <!-- Coluna: Proposta Enviada -->
+          <div class="kanban-column" id="column-proposta">
+            <div class="kanban-column-header">
+              <span class="kanban-column-title">Proposta Enviada</span>
+              <div class="kanban-header-actions">
+                <span class="lead-count">0</span>
+                <button type="button" class="btn-add-lead-column" data-status="PROPOSTA_ENVIADA"
+                  data-title="Proposta Enviada" title="Adicionar lead em Proposta Enviada"
+                  aria-label="Adicionar lead em Proposta Enviada">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <line x1="12" y1="5" x2="12" y2="19" />
+                    <line x1="5" y1="12" x2="19" y2="12" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div class="kanban-cards"></div>
+          </div>
+
+          <!-- Coluna: Vendido -->
+          <div class="kanban-column" id="column-vendido">
+            <div class="kanban-column-header">
+              <span class="kanban-column-title">Vendido / Ativo</span>
+              <div class="kanban-header-actions">
+                <span class="lead-count">0</span>
+                <button type="button" class="btn-add-lead-column" data-status="VENDIDO" data-title="Vendido / Ativo"
+                  title="Adicionar lead em Vendido / Ativo" aria-label="Adicionar lead em Vendido / Ativo">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <line x1="12" y1="5" x2="12" y2="19" />
+                    <line x1="5" y1="12" x2="19" y2="12" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div class="kanban-cards"></div>
+          </div>
+
+        </div>
+      </main>
+
+      <!-- SEÇÃO DE CARTAS CONTEMPLADAS (CATÁLOGO & GESTÃO) -->
+      <main id="view-cartas" class="cartas-section container">
+        <!-- CABEÇALHO DA SEÇÃO -->
+        <div class="cartas-top-header">
+          <div>
+            <h2>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.2">
+                <path
+                  d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+              </svg>
+              Cartas Contempladas
+            </h2>
+            <p style="color:var(--text-muted); font-size:0.92rem; margin-top:0.25rem;">
+              Cotas contempladas com crédito imediato para compra ou negociação. Atualização semanal.
+            </p>
+          </div>
+
+          <!-- Ações Administrativas (Visíveis para ADM / OPERADOR) -->
+          <div class="cartas-admin-buttons" id="cartas-admin-actions" style="display: none;">
+            <button type="button" class="btn btn-primary" id="btn-open-import-cartas"
+              style="background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%); display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.85rem;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              Importar Planilha
+            </button>
+            <button type="button" class="btn btn-secondary" id="btn-add-carta"
+              style="display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.85rem;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+              Nova Carta
+            </button>
+            <button type="button" class="btn btn-secondary" id="btn-load-default-cartas"
+              title="Carregar modelo de CartasContempladas.xls da pasta artefatos"
+              style="display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.85rem;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#eab308" stroke-width="2.5">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+              </svg>
+              Carregar Modelo
+            </button>
+            <button type="button" class="btn btn-secondary" id="btn-export-cartas-csv"
+              style="display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.85rem;"
+              title="Exportar dados filtrados em CSV">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg>
+              Exportar
+            </button>
           </div>
         </div>
 
-        <div style="margin-top:1.5rem; display:flex; gap:0.5rem; justify-content:flex-end;">
-          <button class="btn btn-secondary" type="button" onclick="closePreCadastro()">Cancelar</button>
-          <button class="btn btn-primary" type="submit" id="btn-submit-lead">Enviar Simulação</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- MODAL DE EDIÇÃO DE LEAD -->
-  <div class="modal-overlay" id="edit-lead-modal">
-    <div class="modal-content">
-      <button class="modal-close" id="close-edit-modal">&times;</button>
-      <h3 style="margin-bottom:0.5rem; font-family:var(--font-title);">Editar Lead</h3>
-      
-      <form id="form-edit-lead">
-        <input type="hidden" id="edit-lead-id">
-        
-        <div class="form-group">
-          <label class="form-label">Tipos de Consórcio de Interesse</label>
-          <div style="display: flex; gap: 1rem; flex-wrap: wrap;" id="edit-tipos-consorcio">
-            <label style="display: flex; align-items: center; gap: 0.3rem;"><input type="checkbox" name="edit_tipo_consorcio" value="AUTOMOVEL"> Automóvel</label>
-            <label style="display: flex; align-items: center; gap: 0.3rem;"><input type="checkbox" name="edit_tipo_consorcio" value="IMOVEL"> Imóvel</label>
-            <label style="display: flex; align-items: center; gap: 0.3rem;"><input type="checkbox" name="edit_tipo_consorcio" value="SERVICO"> Serviço</label>
-            <label style="display: flex; align-items: center; gap: 0.3rem;"><input type="checkbox" name="edit_tipo_consorcio" value="ELETRO"> Eletro</label>
+        <!-- CARDS DE ESTATÍSTICAS KPI -->
+        <div class="cartas-kpi-grid">
+          <div class="cartas-kpi-card">
+            <div class="kpi-icon-box kpi-icon-total">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="18" height="18" rx="2" />
+                <line x1="3" y1="9" x2="21" y2="9" />
+                <line x1="9" y1="21" x2="9" y2="9" />
+              </svg>
+            </div>
+            <div class="kpi-data-box">
+              <span class="kpi-label">Total de Cartas</span>
+              <span class="kpi-value" id="kpi-total-cartas">0</span>
+            </div>
+          </div>
+          <div class="cartas-kpi-card">
+            <div class="kpi-icon-box kpi-icon-disp">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+              </svg>
+            </div>
+            <div class="kpi-data-box">
+              <span class="kpi-label">Disponíveis</span>
+              <span class="kpi-value" id="kpi-disp-cartas" style="color: #34d399;">0</span>
+            </div>
+          </div>
+          <div class="cartas-kpi-card">
+            <div class="kpi-icon-box kpi-icon-res">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <circle cx="12" cy="12" r="10" />
+                <line x1="12" y1="8" x2="12" y2="12" />
+                <line x1="12" y1="16" x2="12.01" y2="16" />
+              </svg>
+            </div>
+            <div class="kpi-data-box">
+              <span class="kpi-label">Reservadas</span>
+              <span class="kpi-value" id="kpi-res-cartas" style="color: #fbbf24;">0</span>
+            </div>
+          </div>
+          <div class="cartas-kpi-card">
+            <div class="kpi-icon-box kpi-icon-vol">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <line x1="12" y1="1" x2="12" y2="23" />
+                <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+              </svg>
+            </div>
+            <div class="kpi-data-box">
+              <span class="kpi-label">Volume de Crédito</span>
+              <span class="kpi-value" id="kpi-vol-credito" style="font-size: 1.15rem; color: #a78bfa;">R$ 0,00</span>
+            </div>
           </div>
         </div>
 
-        <div class="form-group">
-          <label class="form-label" for="edit-nome">Nome Completo</label>
-          <input class="form-input" type="text" id="edit-nome" name="nome" required>
-        </div>
+        <!-- PAINEL DE PESQUISA E FILTROS -->
+        <div class="cartas-filters-container">
+          <div class="cartas-filters-grid">
+            <!-- Filtro Cód. Cota -->
+            <div class="filter-item">
+              <label for="filter-cod-cota">Cód. Cota</label>
+              <div class="filter-input-wrap">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <circle cx="11" cy="11" r="8" />
+                  <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
+                <input type="text" id="filter-cod-cota" class="form-input" placeholder="Ex: 1199..." autocomplete="off">
+              </div>
+            </div>
 
-        <div class="form-group">
-          <label class="form-label" for="edit-cpf">CPF/CNPJ</label>
-          <input class="form-input" type="text" id="edit-cpf" name="cpf" required>
-        </div>
+            <!-- Filtro Categoria -->
+            <div class="filter-item">
+              <label for="filter-categoria">Categoria</label>
+              <select id="filter-categoria" class="form-input">
+                <option value="">Todas as Categorias</option>
+                <option value="Imóvel">Imóvel</option>
+                <option value="Veículo">Veículo</option>
+              </select>
+            </div>
 
-        <div class="form-group">
-          <label class="form-label" for="edit-email">E-mail</label>
-          <input class="form-input" type="email" id="edit-email" name="email" required>
-        </div>
+            <!-- Filtro Administradora -->
+            <div class="filter-item">
+              <label for="filter-administradora">Administradora</label>
+              <select id="filter-administradora" class="form-input">
+                <option value="">Todas as Administradoras</option>
+                <!-- Preenchido dinamicamente -->
+              </select>
+            </div>
 
-        <div class="form-group">
-          <label class="form-label" for="edit-tel">Telefone</label>
-          <input class="form-input" type="tel" id="edit-tel" name="telefone" required>
-        </div>
+            <!-- Filtro Status -->
+            <div class="filter-item">
+              <label for="filter-status">Status</label>
+              <select id="filter-status" class="form-input">
+                <option value="">Todos os Status</option>
+                <option value="Disponível">Disponível</option>
+                <option value="Reservada">Reservada</option>
+                <option value="Vendida">Vendida</option>
+              </select>
+            </div>
 
-        <div class="form-group">
-          <label class="form-label" for="edit-renda">Renda Mensal Declarada (R$)</label>
-          <input class="form-input" type="number" id="edit-renda" name="renda" required>
-        </div>
+            <!-- Ordenação -->
+            <div class="filter-item">
+              <label for="filter-order">Ordenar por</label>
+              <select id="filter-order" class="form-input">
+                <option value="cod_desc">Cód. Cota (Maior)</option>
+                <option value="cod_asc">Cód. Cota (Menor)</option>
+                <option value="credito_desc">Maior Crédito</option>
+                <option value="credito_asc">Menor Crédito</option>
+                <option value="entrada_asc">Menor Entrada</option>
+                <option value="entrada_desc">Maior Entrada</option>
+                <option value="parcela_asc">Menor Parcela</option>
+              </select>
+            </div>
 
-        <div style="margin-top:1.5rem; display:flex; gap:0.5rem; justify-content:flex-end;">
-          <button class="btn btn-secondary" type="button" id="btn-cancel-edit">Cancelar</button>
-          <button class="btn btn-primary" type="submit">Salvar Alterações</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- MODAL GERENCIAR USUÁRIOS -->
-  <div class="modal-overlay" id="admin-users-modal">
-    <div class="modal-content">
-      <button class="modal-close" id="close-admin-modal" onclick="closeUsersModal()">&times;</button>
-      <h3 style="margin-bottom:0.5rem; font-family:var(--font-title);">Gerenciar Acessos</h3>
-      <p style="color:var(--text-muted); font-size:0.85rem; margin-bottom:1.5rem;">Adicione ou modifique o nível de acesso dos usuários pelo e-mail.</p>
-      
-      <form id="form-add-user" style="display:flex; gap:0.5rem; margin-bottom:2rem;">
-        <input class="form-input" type="email" id="new-user-email" placeholder="E-mail do usuário" required style="flex:1;">
-        <select class="form-input" id="new-user-role" required style="width:130px;">
-          <option value="CLIENTE">Cliente</option>
-          <option value="OPERADOR">Operador</option>
-          <option value="ADM">ADM</option>
-        </select>
-        <button class="btn btn-primary" type="submit">Salvar</button>
-      </form>
-
-      <div style="max-height: 300px; overflow-y: auto;">
-        <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem;">
-          <thead>
-            <tr style="border-bottom: 1px solid var(--border-color); color: var(--text-muted);">
-              <th style="padding: 0.5rem;">E-mail</th>
-              <th style="padding: 0.5rem;">Perfil Atual</th>
-              <th style="padding: 0.5rem; width: 140px; text-align: right;">Ação</th>
-            </tr>
-          </thead>
-          <tbody id="users-table-body">
-            <!-- Renderizado via JS -->
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL DE CONFIRMAÇÃO (GENÉRICO) -->
-  <div class="modal-overlay" id="confirm-modal" style="z-index: 9999;">
-    <div class="modal-content" style="max-width: 400px; text-align: center; padding: 2rem;">
-      <h3 id="confirm-title" style="margin-bottom:1rem; font-family:var(--font-title);">Confirmar</h3>
-      <p id="confirm-message" style="color:var(--text-muted); font-size:0.95rem; margin-bottom:1.5rem;">Tem certeza que deseja continuar?</p>
-      <div style="display:flex; gap:1rem; justify-content:center;">
-        <button class="btn btn-secondary" id="btn-confirm-cancel">Cancelar</button>
-        <button class="btn btn-primary" id="btn-confirm-ok" style="background: #ef4444; border-color: #ef4444;">Excluir</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL DE ALERTA (GENÉRICO) -->
-  <div class="modal-overlay" id="alert-modal" style="z-index: 10000;">
-    <div class="modal-content" style="max-width: 400px; text-align: center; padding: 2rem;">
-      <h3 id="alert-title" style="margin-bottom:1rem; font-family:var(--font-title);">Aviso</h3>
-      <p id="alert-message" style="color:var(--text-muted); font-size:0.95rem; margin-bottom:1.5rem;"></p>
-      <div style="display:flex; justify-content:center;">
-        <button class="btn btn-primary" id="btn-alert-ok">OK</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL DE IMPORTAÇÃO DE CARTAS CONTEMPLADAS -->
-  <div class="modal-overlay" id="modal-import-cartas" style="z-index: 9998;">
-    <div class="modal-content" style="max-width: 650px;">
-      <button class="modal-close" id="close-modal-import-cartas">&times;</button>
-      <h3 style="margin-bottom:0.35rem; font-family:var(--font-title); display:flex; align-items:center; gap:0.5rem;">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0ea5e9" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        Importar Planilha de Cartas Contempladas
-      </h3>
-      <p style="color:var(--text-muted); font-size:0.85rem; margin-bottom:1.25rem;">
-        Importe a planilha semanal (.xls, .xlsx ou .csv). As duplicidades são controladas automaticamente pelo Cód. da Cota.
-      </p>
-
-      <!-- Zona de Upload Drag & Drop -->
-      <div class="dropzone-import" id="import-dropzone">
-        <input type="file" id="input-cartas-file" accept=".xls,.xlsx,.csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" style="display: none;">
-        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.8" style="margin: 0 auto 0.75rem;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-        <div style="font-weight: 600; color: #f1f5f9; margin-bottom: 0.35rem;" id="dropzone-label">
-          Arraste o arquivo .xls/.xlsx aqui ou <span style="color: #38bdf8; text-decoration: underline;">clique para selecionar</span>
-        </div>
-        <div style="font-size: 0.78rem; color: #94a3b8;" id="dropzone-filename">
-          Suporta formato padrão Excel (.xls, .xlsx) e CSV
-        </div>
-      </div>
-
-      <!-- Atalho para carregar planilha modelo da pasta artefatos -->
-      <div style="margin-bottom: 1.25rem; display: flex; justify-content: space-between; align-items: center; background: rgba(234, 179, 8, 0.08); border: 1px solid rgba(234, 179, 8, 0.25); padding: 0.65rem 1rem; border-radius: var(--radius-sm); flex-wrap: wrap; gap: 0.5rem;">
-        <div style="font-size: 0.82rem; color: #fef08a;">
-          <strong>Planilha do Sistema:</strong> Deseja carregar o arquivo modelo da pasta artefatos?
-        </div>
-        <button type="button" class="btn btn-secondary btn-sm" id="btn-use-model-artefato" style="font-size: 0.78rem; padding: 0.35rem 0.75rem; border-color: rgba(234, 179, 8, 0.5); color: #fef08a;">
-          Carregar artefatos/CartasContempladas.xls
-        </button>
-      </div>
-
-      <!-- Política de Tratamento de Duplicidades -->
-      <div class="duplicate-policy-group">
-        <div style="font-size: 0.82rem; font-weight: 700; color: #cbd5e1; margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 0.5px;">
-          Prevenção de Duplicidades (Cód. Cota):
-        </div>
-        
-        <label class="duplicate-policy-option">
-          <input type="radio" name="duplicate_policy" value="upsert" checked>
-          <div class="duplicate-policy-text">
-            <span class="duplicate-policy-title">Atualizar registros existentes e adicionar novos (Upsert - Recomendado)</span>
-            <span class="duplicate-policy-desc">Se o Cód. Cota já existir, atualiza com os dados mais recentes; se for nova, adiciona.</span>
+            <!-- Ação Limpar Filtros -->
+            <div class="cartas-filters-actions">
+              <button type="button" id="btn-clear-filters" class="btn-filter-clear" title="Redefinir todos os filtros">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <polyline points="1 4 1 10 7 10" />
+                  <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
+                </svg>
+                Limpar
+              </button>
+            </div>
           </div>
-        </label>
-
-        <label class="duplicate-policy-option">
-          <input type="radio" name="duplicate_policy" value="skip">
-          <div class="duplicate-policy-text">
-            <span class="duplicate-policy-title">Ignorar duplicados (Manter os atuais)</span>
-            <span class="duplicate-policy-desc">Registros que já existirem no sistema não serão alterados. Adiciona somente os novos.</span>
-          </div>
-        </label>
-
-        <label class="duplicate-policy-option">
-          <input type="radio" name="duplicate_policy" value="replace">
-          <div class="duplicate-policy-text">
-            <span class="duplicate-policy-title">Substituição Completa da Base</span>
-            <span class="duplicate-policy-desc">Apaga todos os registros anteriores e importa exclusivamente a nova planilha semanal.</span>
-          </div>
-        </label>
-      </div>
-
-      <!-- Preview de Dados Importados -->
-      <div id="import-preview-container" style="display: none; margin-bottom: 1.25rem;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem;">
-          <span style="font-size:0.8rem; font-weight:600; color:#38bdf8;" id="preview-count-label">Prévia: 0 registros detectados</span>
-          <span style="font-size:0.75rem; color:var(--text-muted);">Exibindo as primeiras 5 cotas</span>
         </div>
-        <div class="import-preview-box">
-          <table class="import-preview-table">
+
+        <!-- BARRA DE AÇÕES EM LOTE (BATCH BAR) -->
+        <div class="cartas-batch-toolbar" id="cartas-batch-toolbar">
+          <div class="batch-info">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+            <span id="batch-selected-count">0</span> cartas selecionadas
+          </div>
+          <div class="batch-actions">
+            <button type="button" class="btn btn-secondary" id="btn-batch-status"
+              style="font-size:0.82rem; padding:0.4rem 0.8rem;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+              </svg>
+              Alterar Status em Lote
+            </button>
+            <button type="button" class="btn btn-secondary" id="btn-batch-delete"
+              style="font-size:0.82rem; padding:0.4rem 0.8rem; color:#ef4444; border-color:rgba(239, 68, 68, 0.4);">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <polyline points="3 6 5 6 21 6" />
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+              </svg>
+              Excluir Selecionadas
+            </button>
+            <button type="button" class="btn btn-secondary" id="btn-batch-clear"
+              style="font-size:0.82rem; padding:0.4rem 0.6rem;">
+              Desmarcar
+            </button>
+          </div>
+        </div>
+
+        <!-- TABELA DE DADOS -->
+        <div class="cartas-table-container">
+          <table class="cartas-table" id="table-cartas">
             <thead>
-              <tr style="background: rgba(15,23,42,0.9); color:#94a3b8;">
-                <th>Cód. Cota</th>
+              <tr>
+                <th style="width: 40px; text-align: center;" id="th-check-all">
+                  <input type="checkbox" id="check-select-all" title="Selecionar todas nesta página">
+                </th>
+                <th style="width: 100px;">Cód. Cota</th>
                 <th>Categoria</th>
                 <th>Administradora</th>
                 <th>Crédito</th>
                 <th>Entrada</th>
                 <th>Parcelas</th>
+                <th>Saldo Devedor</th>
                 <th>Status</th>
+                <th style="text-align: right; min-width: 170px;">Negociação & Ações</th>
               </tr>
             </thead>
-            <tbody id="import-preview-tbody"></tbody>
+            <tbody id="cartas-tbody">
+              <!-- Renderizado via JS -->
+            </tbody>
           </table>
         </div>
-      </div>
 
-      <div style="display:flex; gap:0.5rem; justify-content:flex-end; align-items:center;">
-        <button type="button" class="btn btn-secondary" id="btn-cancel-import">Cancelar</button>
-        <button type="button" class="btn btn-primary" id="btn-submit-import" disabled style="background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);">
-          Confirmar Importação
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL DE EDIÇÃO / CADASTRO INDIVIDUAL DE CARTA -->
-  <div class="modal-overlay" id="modal-edit-carta" style="z-index: 9997;">
-    <div class="modal-content" style="max-width: 600px;">
-      <button class="modal-close" id="close-modal-edit-carta">&times;</button>
-      <h3 id="modal-edit-carta-title" style="margin-bottom:0.5rem; font-family:var(--font-title);">Editar Carta Contemplada</h3>
-      <p style="color:var(--text-muted); font-size:0.85rem; margin-bottom:1.5rem;">Preencha os dados da cota para atualização ou cadastro no estoque.</p>
-
-      <form id="form-carta-item">
-        <input type="hidden" id="form-carta-original-cod">
-
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
-          <div class="form-group">
-            <label class="form-label" for="carta-cod">Cód. Cota *</label>
-            <input type="text" id="carta-cod" class="form-input" required placeholder="Ex: 1199">
+        <!-- BARRA DE PAGINAÇÃO -->
+        <div class="cartas-pagination-bar">
+          <div class="pagination-info" id="cartas-pagination-info">
+            Exibindo 0 de 0 cartas contempladas
           </div>
-          <div class="form-group">
-            <label class="form-label" for="carta-categoria">Categoria *</label>
-            <select id="carta-categoria" class="form-input" required>
-              <option value="Imóvel">Imóvel</option>
-              <option value="Veículo">Veículo</option>
-              <option value="Serviço">Serviço</option>
-              <option value="Outro">Outro</option>
-            </select>
+          <div style="display: flex; align-items: center; gap: 1rem;">
+            <div style="display: flex; align-items: center; gap: 0.4rem; font-size: 0.82rem; color: var(--text-muted);">
+              <span>Por página:</span>
+              <select id="cartas-page-size" class="form-input"
+                style="width: 75px; padding: 0.3rem 0.5rem; height: 32px;">
+                <option value="25" selected>25</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+              </select>
+            </div>
+            <div class="pagination-controls" id="cartas-pagination-controls">
+              <!-- Botoes de pagina gerados pelo JS -->
+            </div>
           </div>
         </div>
+      </main>
 
-        <div style="display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 0.75rem;">
-          <div class="form-group">
-            <label class="form-label" for="carta-adm">Administradora *</label>
-            <input type="text" id="carta-adm" class="form-input" required placeholder="Ex: Bradesco, Rodobens, Porto Seguro...">
+      <!-- FLOATING CHAT WIDGET DA IA -->
+      <div class="chat-widget">
+        <div class="chat-window" id="chat-window">
+          <div class="chat-header">
+            <div class="chat-header-info">
+              <div class="chat-avatar">AI</div>
+              <div class="chat-title">
+                <h4>Assistente Virtual</h4>
+                <span class="chat-status">Online</span>
+              </div>
+            </div>
+            <button class="chat-close" id="chat-close">&times;</button>
           </div>
+          <div class="chat-messages" id="chat-messages">
+            <!-- Mensagens inseridas pelo JS -->
+          </div>
+          <div class="chat-input-area">
+            <input type="text" class="chat-input" id="chat-input"
+              placeholder="Tire dúvidas sobre lances, taxas ou simule...">
+            <button class="chat-send-btn" id="chat-send-btn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <line x1="22" y1="2" x2="11" y2="13" />
+                <polygon points="22 2 15 22 11 13 2 9 22 2" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <button class="chat-trigger" id="chat-trigger" title="Conversar no WhatsApp (+55 21 99822-8936)"
+          aria-label="Iniciar conversa no WhatsApp">
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor">
+            <path
+              d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2zm5.8 14.16c-.24.68-1.4 1.25-1.92 1.33-.51.08-1.16.12-3.76-.92-3.32-1.33-5.47-4.71-5.63-4.93-.16-.22-1.34-1.78-1.34-3.4 0-1.62.85-2.42 1.15-2.75.31-.33.68-.41.9-.41.22 0 .45 0 .65.01.21.01.49-.08.77.58.28.68.96 2.34 1.05 2.51.09.17.15.38.03.61-.12.23-.18.37-.36.57-.18.2-.38.45-.54.6-.18.17-.37.35-.16.71.21.36.93 1.53 2 2.48 1.37 1.22 2.53 1.6 2.89 1.78.36.18.57.15.78-.09.21-.24.9-1.05 1.14-1.41.24-.36.48-.3.8-.18.32.12 2.03.96 2.38 1.13.35.17.58.26.66.4.08.14.08.82-.16 1.5z" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- BACKDROP OVERLAY PARA DETALHES DO LEAD -->
+      <div class="lead-panel-backdrop" id="lead-panel-backdrop"></div>
+
+      <!-- SLIDE OVER PANEL: DETALHES DO LEAD NO CRM -->
+      <div class="lead-panel" id="lead-panel">
+        <div class="lead-panel-header">
+          <h3 id="lead-panel-name">Nome do Lead</h3>
+          <button class="chat-close" id="close-lead-panel"
+            style="color:var(--text-main); font-size:1.75rem;">&times;</button>
+        </div>
+        <div class="lead-panel-body">
+
+          <!-- Detalhes do Contrato Simulados -->
+          <div class="lead-detail-section">
+            <h4>Dados Cadastrais e Proposta</h4>
+            <div id="lead-details-box">
+              <!-- Detalhes inseridos por JS -->
+            </div>
+          </div>
+
+          <!-- Arquivos e Documentos -->
+          <div class="lead-detail-section">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+              <h4 style="margin: 0;">Validação Documental (OCR + IA)</h4>
+              <input type="file" id="lead-doc-upload-input" accept="image/png, image/jpeg, image/webp, application/pdf"
+                style="display: none;">
+              <label for="lead-doc-upload-input" id="btn-anexar-doc" class="btn btn-secondary btn-sm"
+                style="padding: 0.35rem 0.7rem; font-size: 0.75rem; display: flex; align-items: center; gap: 0.35rem; cursor: pointer;"
+                title="Anexar novo documento">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <path
+                    d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" />
+                </svg>
+                Anexar Documento
+              </label>
+            </div>
+            <div id="lead-panel-docs-box">
+              <!-- Docs inseridos por JS -->
+            </div>
+          </div>
+
+          <!-- Ações de Admin -->
+          <button class="btn btn-primary w-full" id="lead-panel-edit-btn" style="margin-bottom: 0.5rem;">
+            Editar Lead
+          </button>
+          <button class="btn btn-secondary w-full" id="lead-panel-delete-btn"
+            style="border-color:#ef4444; color:#ef4444;">
+            Excluir Lead
+          </button>
+
+        </div>
+      </div>
+
+      <!-- MODAL DE PRÉ-CADASTRO E REGRAS DE NEGÓCIO -->
+      <div class="modal-overlay" id="pre-cadastro-modal">
+        <div class="modal-content">
+          <button class="modal-close" id="close-modal">&times;</button>
+          <h3 id="modal-lead-title" style="margin-bottom:0.5rem; font-family:var(--font-title);">Solicitar Pré-Cadastro
+          </h3>
+          <p id="modal-lead-subtitle" style="color:var(--text-muted); font-size:0.85rem; margin-bottom:1.5rem;">Preencha
+            os dados abaixo para gerar sua pré-proposta e enviar para a administradora escolhida.</p>
+
+          <form id="form-pre-cadastro">
+            <input type="hidden" id="selected-adm">
+
+            <!-- Seleção de Etapa no Funil (Visível no CRM) -->
+            <div class="form-group" id="group-lead-status" style="display: none;">
+              <label class="form-label" for="reg-status">Etapa do Funil (Coluna)</label>
+              <select class="form-input" id="reg-status" name="status">
+                <option value="NOVO">Novos Leads</option>
+                <option value="EM_ATENDIMENTO">Em Atendimento</option>
+                <option value="QUALIFICADO">Qualificados</option>
+                <option value="PROPOSTA_ENVIADA">Proposta Enviada</option>
+                <option value="VENDIDO">Vendido / Ativo</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Tipos de Consórcio de Interesse</label>
+              <div style="display: flex; gap: 1rem; flex-wrap: wrap;" id="pre-cadastro-tipos">
+                <label style="display: flex; align-items: center; gap: 0.3rem;"><input type="checkbox"
+                    name="tipo_consorcio" value="AUTOMOVEL"> Automóvel</label>
+                <label style="display: flex; align-items: center; gap: 0.3rem;"><input type="checkbox"
+                    name="tipo_consorcio" value="IMOVEL"> Imóvel</label>
+                <label style="display: flex; align-items: center; gap: 0.3rem;"><input type="checkbox"
+                    name="tipo_consorcio" value="SERVICO"> Serviço</label>
+                <label style="display: flex; align-items: center; gap: 0.3rem;"><input type="checkbox"
+                    name="tipo_consorcio" value="ELETRO"> Eletro</label>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="reg-nome">Nome Completo</label>
+              <input class="form-input" type="text" id="reg-nome" name="nome" placeholder="Seu nome completo" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="reg-cpf">CPF/CNPJ</label>
+              <input class="form-input" type="text" id="reg-cpf" name="cpf" placeholder="000.000.000-00" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="reg-email">E-mail corporativo/pessoal</label>
+              <input class="form-input" type="email" id="reg-email" name="email" placeholder="nome@provedor.com"
+                required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="reg-tel">Telefone (WhatsApp)</label>
+              <input class="form-input" type="tel" id="reg-tel" name="telefone" placeholder="(DD) 99999-9999" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="reg-renda">Renda Mensal Declarada (R$)</label>
+              <input class="form-input" type="number" id="reg-renda" name="renda" placeholder="Ex: 3500" required>
+            </div>
+
+            <!-- Campos de Proposta / Administradora (Opcionais no CRM) -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;" id="row-lead-credito-adm">
+              <div class="form-group">
+                <label class="form-label" for="reg-credito">Valor do Crédito (R$)</label>
+                <input class="form-input" type="number" id="reg-credito" name="valor_credito" placeholder="Ex: 80000"
+                  step="5000">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="reg-adm-select">Administradora</label>
+                <select class="form-input" id="reg-adm-select" name="administradora_select">
+                  <option value="Itaú Consórcios">Itaú Consórcios</option>
+                  <option value="Porto Seguro">Porto Seguro</option>
+                  <option value="Consórcio Caixa">Consórcio Caixa</option>
+                  <option value="Santander Consórcios">Santander Consórcios</option>
+                  <option value="Bradesco Consórcios">Bradesco Consórcios</option>
+                  <option value="Consórcio Geral">Consórcio Geral</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="margin-top:1.5rem; display:flex; gap:0.5rem; justify-content:flex-end;">
+              <button class="btn btn-secondary" type="button" onclick="closePreCadastro()">Cancelar</button>
+              <button class="btn btn-primary" type="submit" id="btn-submit-lead">Enviar Simulação</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- MODAL DE EDIÇÃO DE LEAD -->
+      <div class="modal-overlay" id="edit-lead-modal">
+        <div class="modal-content">
+          <button class="modal-close" id="close-edit-modal">&times;</button>
+          <h3 style="margin-bottom:0.5rem; font-family:var(--font-title);">Editar Lead</h3>
+
+          <form id="form-edit-lead">
+            <input type="hidden" id="edit-lead-id">
+
+            <div class="form-group">
+              <label class="form-label">Tipos de Consórcio de Interesse</label>
+              <div style="display: flex; gap: 1rem; flex-wrap: wrap;" id="edit-tipos-consorcio">
+                <label style="display: flex; align-items: center; gap: 0.3rem;"><input type="checkbox"
+                    name="edit_tipo_consorcio" value="AUTOMOVEL"> Automóvel</label>
+                <label style="display: flex; align-items: center; gap: 0.3rem;"><input type="checkbox"
+                    name="edit_tipo_consorcio" value="IMOVEL"> Imóvel</label>
+                <label style="display: flex; align-items: center; gap: 0.3rem;"><input type="checkbox"
+                    name="edit_tipo_consorcio" value="SERVICO"> Serviço</label>
+                <label style="display: flex; align-items: center; gap: 0.3rem;"><input type="checkbox"
+                    name="edit_tipo_consorcio" value="ELETRO"> Eletro</label>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="edit-nome">Nome Completo</label>
+              <input class="form-input" type="text" id="edit-nome" name="nome" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="edit-cpf">CPF/CNPJ</label>
+              <input class="form-input" type="text" id="edit-cpf" name="cpf" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="edit-email">E-mail</label>
+              <input class="form-input" type="email" id="edit-email" name="email" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="edit-tel">Telefone</label>
+              <input class="form-input" type="tel" id="edit-tel" name="telefone" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="edit-renda">Renda Mensal Declarada (R$)</label>
+              <input class="form-input" type="number" id="edit-renda" name="renda" required>
+            </div>
+
+            <div style="margin-top:1.5rem; display:flex; gap:0.5rem; justify-content:flex-end;">
+              <button class="btn btn-secondary" type="button" id="btn-cancel-edit">Cancelar</button>
+              <button class="btn btn-primary" type="submit">Salvar Alterações</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- MODAL GERENCIAR USUÁRIOS -->
+      <div class="modal-overlay" id="admin-users-modal">
+        <div class="modal-content">
+          <button class="modal-close" id="close-admin-modal" onclick="closeUsersModal()">&times;</button>
+          <h3 style="margin-bottom:0.5rem; font-family:var(--font-title);">Gerenciar Acessos</h3>
+          <p style="color:var(--text-muted); font-size:0.85rem; margin-bottom:1.5rem;">Adicione ou modifique o nível de
+            acesso dos usuários pelo e-mail.</p>
+
+          <form id="form-add-user" style="display:flex; gap:0.5rem; margin-bottom:2rem;">
+            <input class="form-input" type="email" id="new-user-email" placeholder="E-mail do usuário" required
+              style="flex:1;">
+            <select class="form-input" id="new-user-role" required style="width:130px;">
+              <option value="CLIENTE">Cliente</option>
+              <option value="OPERADOR">Operador</option>
+              <option value="ADM">ADM</option>
+            </select>
+            <button class="btn btn-primary" type="submit">Salvar</button>
+          </form>
+
+          <div style="max-height: 300px; overflow-y: auto;">
+            <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem;">
+              <thead>
+                <tr style="border-bottom: 1px solid var(--border-color); color: var(--text-muted);">
+                  <th style="padding: 0.5rem;">E-mail</th>
+                  <th style="padding: 0.5rem;">Perfil Atual</th>
+                  <th style="padding: 0.5rem; width: 140px; text-align: right;">Ação</th>
+                </tr>
+              </thead>
+              <tbody id="users-table-body">
+                <!-- Renderizado via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODAL DE CONFIRMAÇÃO (GENÉRICO) -->
+      <div class="modal-overlay" id="confirm-modal" style="z-index: 9999;">
+        <div class="modal-content" style="max-width: 400px; text-align: center; padding: 2rem;">
+          <h3 id="confirm-title" style="margin-bottom:1rem; font-family:var(--font-title);">Confirmar</h3>
+          <p id="confirm-message" style="color:var(--text-muted); font-size:0.95rem; margin-bottom:1.5rem;">Tem certeza
+            que deseja continuar?</p>
+          <div style="display:flex; gap:1rem; justify-content:center;">
+            <button class="btn btn-secondary" id="btn-confirm-cancel">Cancelar</button>
+            <button class="btn btn-primary" id="btn-confirm-ok"
+              style="background: #ef4444; border-color: #ef4444;">Excluir</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODAL DE ALERTA (GENÉRICO) -->
+      <div class="modal-overlay" id="alert-modal" style="z-index: 10000;">
+        <div class="modal-content" style="max-width: 400px; text-align: center; padding: 2rem;">
+          <h3 id="alert-title" style="margin-bottom:1rem; font-family:var(--font-title);">Aviso</h3>
+          <p id="alert-message" style="color:var(--text-muted); font-size:0.95rem; margin-bottom:1.5rem;"></p>
+          <div style="display:flex; justify-content:center;">
+            <button class="btn btn-primary" id="btn-alert-ok">OK</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODAL DE IMPORTAÇÃO DE CARTAS CONTEMPLADAS -->
+      <div class="modal-overlay" id="modal-import-cartas" style="z-index: 9998;">
+        <div class="modal-content" style="max-width: 650px;">
+          <button class="modal-close" id="close-modal-import-cartas">&times;</button>
+          <h3
+            style="margin-bottom:0.35rem; font-family:var(--font-title); display:flex; align-items:center; gap:0.5rem;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0ea5e9" stroke-width="2.2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            Importar Planilha de Cartas Contempladas
+          </h3>
+          <p style="color:var(--text-muted); font-size:0.85rem; margin-bottom:1.25rem;">
+            Importe a planilha semanal (.xls, .xlsx ou .csv). As duplicidades são controladas automaticamente pelo Cód.
+            da Cota.
+          </p>
+
+          <!-- Zona de Upload Drag & Drop -->
+          <div class="dropzone-import" id="import-dropzone">
+            <input type="file" id="input-cartas-file"
+              accept=".xls,.xlsx,.csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"
+              style="display: none;">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.8"
+              style="margin: 0 auto 0.75rem;">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line x1="12" y1="3" x2="12" y2="15" />
+            </svg>
+            <div style="font-weight: 600; color: #f1f5f9; margin-bottom: 0.35rem;" id="dropzone-label">
+              Arraste o arquivo .xls/.xlsx aqui ou <span style="color: #38bdf8; text-decoration: underline;">clique para
+                selecionar</span>
+            </div>
+            <div style="font-size: 0.78rem; color: #94a3b8;" id="dropzone-filename">
+              Suporta formato padrão Excel (.xls, .xlsx) e CSV
+            </div>
+          </div>
+
+          <!-- Atalho para carregar planilha modelo da pasta artefatos -->
+          <div
+            style="margin-bottom: 1.25rem; display: flex; justify-content: space-between; align-items: center; background: rgba(234, 179, 8, 0.08); border: 1px solid rgba(234, 179, 8, 0.25); padding: 0.65rem 1rem; border-radius: var(--radius-sm); flex-wrap: wrap; gap: 0.5rem;">
+            <div style="font-size: 0.82rem; color: #fef08a;">
+              <strong>Planilha do Sistema:</strong> Deseja carregar o arquivo modelo da pasta artefatos?
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-use-model-artefato"
+              style="font-size: 0.78rem; padding: 0.35rem 0.75rem; border-color: rgba(234, 179, 8, 0.5); color: #fef08a;">
+              Carregar artefatos/CartasContempladas.xls
+            </button>
+          </div>
+
+          <!-- Política de Tratamento de Duplicidades -->
+          <div class="duplicate-policy-group">
+            <div
+              style="font-size: 0.82rem; font-weight: 700; color: #cbd5e1; margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 0.5px;">
+              Prevenção de Duplicidades (Cód. Cota):
+            </div>
+
+            <label class="duplicate-policy-option">
+              <input type="radio" name="duplicate_policy" value="upsert" checked>
+              <div class="duplicate-policy-text">
+                <span class="duplicate-policy-title">Atualizar registros existentes e adicionar novos (Upsert -
+                  Recomendado)</span>
+                <span class="duplicate-policy-desc">Se o Cód. Cota já existir, atualiza com os dados mais recentes; se
+                  for nova, adiciona.</span>
+              </div>
+            </label>
+
+            <label class="duplicate-policy-option">
+              <input type="radio" name="duplicate_policy" value="skip">
+              <div class="duplicate-policy-text">
+                <span class="duplicate-policy-title">Ignorar duplicados (Manter os atuais)</span>
+                <span class="duplicate-policy-desc">Registros que já existirem no sistema não serão alterados. Adiciona
+                  somente os novos.</span>
+              </div>
+            </label>
+
+            <label class="duplicate-policy-option">
+              <input type="radio" name="duplicate_policy" value="replace">
+              <div class="duplicate-policy-text">
+                <span class="duplicate-policy-title">Substituição Completa da Base</span>
+                <span class="duplicate-policy-desc">Apaga todos os registros anteriores e importa exclusivamente a nova
+                  planilha semanal.</span>
+              </div>
+            </label>
+          </div>
+
+          <!-- Preview de Dados Importados -->
+          <div id="import-preview-container" style="display: none; margin-bottom: 1.25rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem;">
+              <span style="font-size:0.8rem; font-weight:600; color:#38bdf8;" id="preview-count-label">Prévia: 0
+                registros detectados</span>
+              <span style="font-size:0.75rem; color:var(--text-muted);">Exibindo as primeiras 5 cotas</span>
+            </div>
+            <div class="import-preview-box">
+              <table class="import-preview-table">
+                <thead>
+                  <tr style="background: rgba(15,23,42,0.9); color:#94a3b8;">
+                    <th>Cód. Cota</th>
+                    <th>Categoria</th>
+                    <th>Administradora</th>
+                    <th>Crédito</th>
+                    <th>Entrada</th>
+                    <th>Parcelas</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="import-preview-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:0.5rem; justify-content:flex-end; align-items:center;">
+            <button type="button" class="btn btn-secondary" id="btn-cancel-import">Cancelar</button>
+            <button type="button" class="btn btn-primary" id="btn-submit-import" disabled
+              style="background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);">
+              Confirmar Importação
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODAL DE EDIÇÃO / CADASTRO INDIVIDUAL DE CARTA -->
+      <div class="modal-overlay" id="modal-edit-carta" style="z-index: 9997;">
+        <div class="modal-content" style="max-width: 600px;">
+          <button class="modal-close" id="close-modal-edit-carta">&times;</button>
+          <h3 id="modal-edit-carta-title" style="margin-bottom:0.5rem; font-family:var(--font-title);">Editar Carta
+            Contemplada</h3>
+          <p style="color:var(--text-muted); font-size:0.85rem; margin-bottom:1.5rem;">Preencha os dados da cota para
+            atualização ou cadastro no estoque.</p>
+
+          <form id="form-carta-item">
+            <input type="hidden" id="form-carta-original-cod">
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+              <div class="form-group">
+                <label class="form-label" for="carta-cod">Cód. Cota *</label>
+                <input type="text" id="carta-cod" class="form-input" required placeholder="Ex: 1199">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="carta-categoria">Categoria *</label>
+                <select id="carta-categoria" class="form-input" required>
+                  <option value="Imóvel">Imóvel</option>
+                  <option value="Veículo">Veículo</option>
+                  <option value="Serviço">Serviço</option>
+                  <option value="Outro">Outro</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 0.75rem;">
+              <div class="form-group">
+                <label class="form-label" for="carta-adm">Administradora *</label>
+                <input type="text" id="carta-adm" class="form-input" required
+                  placeholder="Ex: Bradesco, Rodobens, Porto Seguro...">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="carta-status">Status *</label>
+                <select id="carta-status" class="form-input" required>
+                  <option value="Disponível">Disponível</option>
+                  <option value="Reservada">Reservada</option>
+                  <option value="Vendida">Vendida</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+              <div class="form-group">
+                <label class="form-label" for="carta-credito">Crédito *</label>
+                <input type="text" id="carta-credito" class="form-input" required placeholder="Ex: R$ 1.000.000,00">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="carta-entrada">Entrada *</label>
+                <input type="text" id="carta-entrada" class="form-input" required placeholder="Ex: R$ 450.000,00">
+              </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+              <div class="form-group">
+                <label class="form-label" for="carta-num-parcelas">Nº Parcelas *</label>
+                <input type="number" id="carta-num-parcelas" class="form-input" required placeholder="Ex: 180">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="carta-vlr-parcela">Valor Parcela *</label>
+                <input type="text" id="carta-vlr-parcela" class="form-input" required placeholder="Ex: R$ 6.500,00">
+              </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+              <div class="form-group">
+                <label class="form-label" for="carta-saldo-devedor">Saldo Devedor</label>
+                <input type="text" id="carta-saldo-devedor" class="form-input" placeholder="Ex: R$ 1.150.000,00">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="carta-grupo">Grupo</label>
+                <input type="text" id="carta-grupo" class="form-input" placeholder="Ex: 0142">
+              </div>
+            </div>
+
+            <div style="margin-top:1.5rem; display:flex; gap:0.5rem; justify-content:flex-end;">
+              <button type="button" class="btn btn-secondary" id="btn-cancel-edit-carta">Cancelar</button>
+              <button type="submit" class="btn btn-primary" id="btn-save-carta">Salvar Carta</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- MODAL DE ALTERAÇÃO DE STATUS EM LOTE -->
+      <div class="modal-overlay" id="modal-batch-status" style="z-index: 9996;">
+        <div class="modal-content" style="max-width: 420px; text-align: left; padding: 2rem;">
+          <button class="modal-close" id="close-modal-batch-status">&times;</button>
+          <h3 style="margin-bottom:0.5rem; font-family:var(--font-title);">Alterar Status em Lote</h3>
+          <p style="color:var(--text-muted); font-size:0.88rem; margin-bottom:1.5rem;">
+            Selecione o novo status que será aplicado a todas as <strong id="batch-modal-count"
+              style="color: #38bdf8;">0</strong> cartas selecionadas:
+          </p>
+
           <div class="form-group">
-            <label class="form-label" for="carta-status">Status *</label>
-            <select id="carta-status" class="form-input" required>
+            <label class="form-label" for="batch-new-status">Novo Status</label>
+            <select id="batch-new-status" class="form-input">
               <option value="Disponível">Disponível</option>
               <option value="Reservada">Reservada</option>
               <option value="Vendida">Vendida</option>
             </select>
           </div>
-        </div>
 
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
-          <div class="form-group">
-            <label class="form-label" for="carta-credito">Crédito *</label>
-            <input type="text" id="carta-credito" class="form-input" required placeholder="Ex: R$ 1.000.000,00">
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="carta-entrada">Entrada *</label>
-            <input type="text" id="carta-entrada" class="form-input" required placeholder="Ex: R$ 450.000,00">
+          <div style="margin-top:1.5rem; display:flex; gap:0.5rem; justify-content:flex-end;">
+            <button type="button" class="btn btn-secondary" id="btn-cancel-batch-status">Cancelar</button>
+            <button type="button" class="btn btn-primary" id="btn-apply-batch-status">Aplicar Alteração</button>
           </div>
         </div>
-
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
-          <div class="form-group">
-            <label class="form-label" for="carta-num-parcelas">Nº Parcelas *</label>
-            <input type="number" id="carta-num-parcelas" class="form-input" required placeholder="Ex: 180">
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="carta-vlr-parcela">Valor Parcela *</label>
-            <input type="text" id="carta-vlr-parcela" class="form-input" required placeholder="Ex: R$ 6.500,00">
-          </div>
-        </div>
-
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
-          <div class="form-group">
-            <label class="form-label" for="carta-saldo-devedor">Saldo Devedor</label>
-            <input type="text" id="carta-saldo-devedor" class="form-input" placeholder="Ex: R$ 1.150.000,00">
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="carta-grupo">Grupo</label>
-            <input type="text" id="carta-grupo" class="form-input" placeholder="Ex: 0142">
-          </div>
-        </div>
-
-        <div style="margin-top:1.5rem; display:flex; gap:0.5rem; justify-content:flex-end;">
-          <button type="button" class="btn btn-secondary" id="btn-cancel-edit-carta">Cancelar</button>
-          <button type="submit" class="btn btn-primary" id="btn-save-carta">Salvar Carta</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- MODAL DE ALTERAÇÃO DE STATUS EM LOTE -->
-  <div class="modal-overlay" id="modal-batch-status" style="z-index: 9996;">
-    <div class="modal-content" style="max-width: 420px; text-align: left; padding: 2rem;">
-      <button class="modal-close" id="close-modal-batch-status">&times;</button>
-      <h3 style="margin-bottom:0.5rem; font-family:var(--font-title);">Alterar Status em Lote</h3>
-      <p style="color:var(--text-muted); font-size:0.88rem; margin-bottom:1.5rem;">
-        Selecione o novo status que será aplicado a todas as <strong id="batch-modal-count" style="color: #38bdf8;">0</strong> cartas selecionadas:
-      </p>
-
-      <div class="form-group">
-        <label class="form-label" for="batch-new-status">Novo Status</label>
-        <select id="batch-new-status" class="form-input">
-          <option value="Disponível">Disponível</option>
-          <option value="Reservada">Reservada</option>
-          <option value="Vendida">Vendida</option>
-        </select>
       </div>
 
-      <div style="margin-top:1.5rem; display:flex; gap:0.5rem; justify-content:flex-end;">
-        <button type="button" class="btn btn-secondary" id="btn-cancel-batch-status">Cancelar</button>
-        <button type="button" class="btn btn-primary" id="btn-apply-batch-status">Aplicar Alteração</button>
-      </div>
-    </div>
-  </div>
+      <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-
-  <!-- RODAPÉ DA PÁGINA -->
-  <footer>
-    <div class="container" style="display: flex; flex-direction: column; align-items: center; gap: 0.35rem;">
-      <p>&copy; 2026 C7 Contempla Consultoria e Planejamento Financeiro • <strong style="color: #60a5fa;">Versão 1.1.1</strong>. Todos os direitos reservados.</p>
-      <p style="font-size:0.75rem; color:var(--text-muted); max-width: 780px; text-align: center;">Consultoria e plataforma digital multimarcas especializada na intermediação de cotas de consórcio junto a administradoras parceiras autorizadas e supervisionadas pelo BACEN (Lei nº 11.795/2008). DPO / Privacidade (LGPD): privacidade@c7contempla.com.br</p>
-    </div>
-  </footer>
+      <!-- RODAPÉ DA PÁGINA -->
+      <footer>
+        <div class="container" style="display: flex; flex-direction: column; align-items: center; gap: 0.35rem;">
+          <p>&copy; 2026 C7 Contempla Consultoria e Planejamento Financeiro • <strong style="color: #60a5fa;">Versão
+              1.1.1</strong>. Todos os direitos reservados.</p>
+          <p style="font-size:0.75rem; color:var(--text-muted); max-width: 780px; text-align: center;">Consultoria e
+            plataforma digital multimarcas especializada na intermediação de cotas de consórcio junto a administradoras
+            parceiras autorizadas e supervisionadas pelo BACEN (Lei nº 11.795/2008). DPO / Privacidade (LGPD):
+            privacidade@c7contempla.com.br</p>
+        </div>
+      </footer>
 
     </div> <!-- Fecha app-main-area -->
   </div> <!-- Fecha app-shell -->
@@ -1276,7 +1592,8 @@
   <!-- MODAL WIZARD: CRIAR CAMPANHA (PÁGINAS 2 E 3 DO PDF) -->
   <div class="modal-overlay" id="modal-criar-campanha">
     <div class="modal-content wizard-modal-container" style="position:relative;">
-      <button type="button" class="modal-close" onclick="closeCriarCampanhaModal()" aria-label="Fechar" style="position:absolute; top:1rem; right:1.25rem; z-index:30; background:transparent; border:none; color:var(--text-muted); font-size:1.5rem; cursor:pointer;">&times;</button>
+      <button type="button" class="modal-close" onclick="closeCriarCampanhaModal()" aria-label="Fechar"
+        style="position:absolute; top:1rem; right:1.25rem; z-index:30; background:transparent; border:none; color:var(--text-muted); font-size:1.5rem; cursor:pointer;">&times;</button>
       <div class="wizard-layout">
         <!-- Passos à Esquerda -->
         <aside class="wizard-steps-sidebar">
@@ -1314,13 +1631,20 @@
             <p>Dê um nome claro para identificar no funil de métricas e na caixa de entrada.</p>
 
             <div class="form-group" style="margin-top:1.5rem;">
-              <label for="wz-input-nome" style="font-size:0.85rem; font-weight:600; color:var(--text-main); margin-bottom:0.4rem; display:block;">Nome da Campanha *</label>
-              <input type="text" id="wz-input-nome" class="form-control" placeholder="Ex: Campanha WhatsApp - Consórcio Imóveis Outubro" style="width:100%; padding:0.75rem 1rem; font-size:0.95rem; background:rgba(0,0,0,0.3); border:1px solid var(--border-color); border-radius:var(--radius-sm); color:var(--text-main); outline:none;">
+              <label for="wz-input-nome"
+                style="font-size:0.85rem; font-weight:600; color:var(--text-main); margin-bottom:0.4rem; display:block;">Nome
+                da Campanha *</label>
+              <input type="text" id="wz-input-nome" class="form-control"
+                placeholder="Ex: Campanha WhatsApp - Consórcio Imóveis Outubro"
+                style="width:100%; padding:0.75rem 1rem; font-size:0.95rem; background:rgba(0,0,0,0.3); border:1px solid var(--border-color); border-radius:var(--radius-sm); color:var(--text-main); outline:none;">
             </div>
 
             <div class="form-group" style="margin-top:1rem;">
-              <label for="wz-select-categoria" style="font-size:0.85rem; font-weight:600; color:var(--text-main); margin-bottom:0.4rem; display:block;">Segmento Principal</label>
-              <select id="wz-select-categoria" class="form-control" style="width:100%; padding:0.65rem 0.9rem; background:rgba(0,0,0,0.3); border:1px solid var(--border-color); border-radius:var(--radius-sm); color:var(--text-main); outline:none;">
+              <label for="wz-select-categoria"
+                style="font-size:0.85rem; font-weight:600; color:var(--text-main); margin-bottom:0.4rem; display:block;">Segmento
+                Principal</label>
+              <select id="wz-select-categoria" class="form-control"
+                style="width:100%; padding:0.65rem 0.9rem; background:rgba(0,0,0,0.3); border:1px solid var(--border-color); border-radius:var(--radius-sm); color:var(--text-main); outline:none;">
                 <option value="IMOVEL">Imóveis</option>
                 <option value="AUTOMOVEL">Automóveis</option>
                 <option value="SERVICO">Serviços</option>
@@ -1337,7 +1661,13 @@
             <div class="leads-source-grid">
               <div class="source-choice-card selected" id="card-source-csv" onclick="selectLeadSource('CSV')">
                 <div class="source-card-icon">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                    <line x1="16" y1="13" x2="8" y2="13" />
+                    <line x1="16" y1="17" x2="8" y2="17" />
+                    <polyline points="10 9 9 9 8 9" />
+                  </svg>
                 </div>
                 <h4>Importar de CSV</h4>
                 <p>Importe lista de nomes e telefones com arquivo .csv.</p>
@@ -1345,7 +1675,11 @@
 
               <div class="source-choice-card" id="card-source-print" onclick="selectLeadSource('PRINT')">
                 <div class="source-card-icon" style="background:rgba(139, 92, 246, 0.18); color:#a78bfa;">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                    <circle cx="8.5" cy="8.5" r="1.5" />
+                    <polyline points="21 15 16 10 5 21" />
+                  </svg>
                 </div>
                 <h4>Print de Contatos</h4>
                 <p>Extraia nomes e números de print(s) do WhatsApp (valor R$ 0,00).</p>
@@ -1353,7 +1687,12 @@
 
               <div class="source-choice-card" id="card-source-crm" onclick="selectLeadSource('CRM')">
                 <div class="source-card-icon" style="background:rgba(16, 185, 129, 0.15); color:#10b981;">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                    <circle cx="9" cy="7" r="4" />
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                  </svg>
                 </div>
                 <h4>Ler do painel CRM</h4>
                 <p>Puxe leads já cadastrados na C7 Contempla por status do funil.</p>
@@ -1373,14 +1712,22 @@
                 </label>
               </div>
 
-              <input type="file" id="wz-csv-file-input" accept=".csv, text/csv" style="display:none;" onchange="handleWizardCsvUpload(event)">
-              <div class="csv-dropzone" id="wz-csv-dropzone" onclick="document.getElementById('wz-csv-file-input').click()">
+              <input type="file" id="wz-csv-file-input" accept=".csv, text/csv" style="display:none;"
+                onchange="handleWizardCsvUpload(event)">
+              <div class="csv-dropzone" id="wz-csv-dropzone"
+                onclick="document.getElementById('wz-csv-file-input').click()">
                 <div class="csv-dropzone-icon">
-                  <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="17 8 12 3 7 8" />
+                    <line x1="12" y1="3" x2="12" y2="15" />
+                  </svg>
                 </div>
                 <h4 style="font-size:0.92rem; margin-bottom:0.2rem;">Enviar ou arrastar arquivo CSV</h4>
-                <p style="font-size:0.74rem; color:var(--text-muted); margin-bottom:0.3rem;">Clique para selecionar ou arraste um arquivo com colunas: Nome, WhatsApp, Valor</p>
-                <span id="wz-csv-status-text" style="font-size:0.78rem; font-weight:600; color:var(--primary);">Nenhum arquivo carregado</span>
+                <p style="font-size:0.74rem; color:var(--text-muted); margin-bottom:0.3rem;">Clique para selecionar ou
+                  arraste um arquivo com colunas: Nome, WhatsApp, Valor</p>
+                <span id="wz-csv-status-text" style="font-size:0.78rem; font-weight:600; color:var(--primary);">Nenhum
+                  arquivo carregado</span>
               </div>
             </div>
 
@@ -1388,7 +1735,8 @@
             <div id="wz-pane-print" style="display: none;">
               <div class="toggle-switch-row" style="margin-bottom:0.65rem; padding:0.55rem 0.85rem;">
                 <div class="toggle-switch-info">
-                  <h5>Ignorar duplicados &bull; <span style="color:#a78bfa; font-weight:700;">Valor R$ 0,00 (Zerado)</span></h5>
+                  <h5>Ignorar duplicados &bull; <span style="color:#a78bfa; font-weight:700;">Valor R$ 0,00
+                      (Zerado)</span></h5>
                   <p>Extrai automaticamente Nome (~ Nome) e Telefone (+55 DD XXXXX-XXXX) de prints do WhatsApp.</p>
                 </div>
                 <label class="switch">
@@ -1397,24 +1745,40 @@
                 </label>
               </div>
 
-              <input type="file" id="wz-print-file-input" accept="image/png, image/jpeg, image/jpg, image/webp" multiple style="display:none;" onchange="handleWizardPrintUpload(event)">
-              <div class="csv-dropzone" id="wz-print-dropzone" onclick="document.getElementById('wz-print-file-input').click()" style="padding:0.9rem 1rem; border-color:rgba(139, 92, 246, 0.45); background:rgba(139, 92, 246, 0.05);">
+              <input type="file" id="wz-print-file-input" accept="image/png, image/jpeg, image/jpg, image/webp" multiple
+                style="display:none;" onchange="handleWizardPrintUpload(event)">
+              <div class="csv-dropzone" id="wz-print-dropzone"
+                onclick="document.getElementById('wz-print-file-input').click()"
+                style="padding:0.9rem 1rem; border-color:rgba(139, 92, 246, 0.45); background:rgba(139, 92, 246, 0.05);">
                 <div class="csv-dropzone-icon" style="color:#a78bfa; margin-bottom:0.2rem;">
-                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                    <circle cx="8.5" cy="8.5" r="1.5" />
+                    <polyline points="21 15 16 10 5 21" />
+                  </svg>
                 </div>
-                <h4 style="font-size:0.88rem; margin-bottom:0.15rem;">Enviar, arrastar ou colar (Ctrl+V) Print de Contatos</h4>
-                <p style="font-size:0.72rem; color:var(--text-muted); margin-bottom:0.25rem;">Suporta 1 ou vários prints (.jpg, .png, .webp) de listas/grupos do WhatsApp com valor zerado</p>
-                <span id="wz-print-status-text" style="font-size:0.76rem; font-weight:600; color:#a78bfa;">Nenhum print carregado</span>
+                <h4 style="font-size:0.88rem; margin-bottom:0.15rem;">Enviar, arrastar ou colar (Ctrl+V) Print de
+                  Contatos</h4>
+                <p style="font-size:0.72rem; color:var(--text-muted); margin-bottom:0.25rem;">Suporta 1 ou vários prints
+                  (.jpg, .png, .webp) de listas/grupos do WhatsApp com valor zerado</p>
+                <span id="wz-print-status-text" style="font-size:0.76rem; font-weight:600; color:#a78bfa;">Nenhum print
+                  carregado</span>
               </div>
 
               <!-- Prévia editável dos contatos extraídos do print -->
               <div class="print-contacts-preview-wrap" id="wz-print-preview-wrap">
                 <div class="print-contacts-preview-header">
-                  <span style="font-size:0.76rem; font-weight:700; color:#34d399;" id="wz-print-count-label">0 contatos na lista (Valor: R$ 0,00)</span>
+                  <span style="font-size:0.76rem; font-weight:700; color:#34d399;" id="wz-print-count-label">0 contatos
+                    na lista (Valor: R$ 0,00)</span>
                   <div style="display:flex; gap:0.35rem;">
-                    <button type="button" class="btn btn-secondary" style="font-size:0.7rem; padding:0.2rem 0.55rem;" onclick="loadExamplePrintContacts()" title="Carregar exemplo do print enviado">Carregar Exemplo</button>
-                    <button type="button" class="btn btn-secondary" style="font-size:0.7rem; padding:0.2rem 0.55rem;" onclick="addManualPrintContact()">+ Contato</button>
-                    <button type="button" class="btn btn-secondary" style="font-size:0.7rem; padding:0.2rem 0.55rem; color:#ef4444; border-color:rgba(239,68,68,0.35);" onclick="clearPrintContacts()">Limpar</button>
+                    <button type="button" class="btn btn-secondary" style="font-size:0.7rem; padding:0.2rem 0.55rem;"
+                      onclick="loadExamplePrintContacts()" title="Carregar exemplo do print enviado">Carregar
+                      Exemplo</button>
+                    <button type="button" class="btn btn-secondary" style="font-size:0.7rem; padding:0.2rem 0.55rem;"
+                      onclick="addManualPrintContact()">+ Contato</button>
+                    <button type="button" class="btn btn-secondary"
+                      style="font-size:0.7rem; padding:0.2rem 0.55rem; color:#ef4444; border-color:rgba(239,68,68,0.35);"
+                      onclick="clearPrintContacts()">Limpar</button>
                   </div>
                 </div>
                 <div class="print-contacts-scroll" id="wz-print-contacts-list">
@@ -1426,8 +1790,12 @@
             <!-- Painel Condicional: CRM -->
             <div id="wz-pane-crm" style="display: none;">
               <div class="form-group" style="margin-bottom:1rem;">
-                <label style="font-size:0.85rem; font-weight:600; color:var(--text-main); margin-bottom:0.35rem; display:block;">Selecionar Etapa do Funil CRM</label>
-                <select id="wz-select-crm-status" class="form-control" style="width:100%; padding:0.65rem 0.9rem; background:rgba(0,0,0,0.3); border:1px solid var(--border-color); border-radius:var(--radius-sm); color:var(--text-main); outline:none;" onchange="updateWizardCrmCount()">
+                <label
+                  style="font-size:0.85rem; font-weight:600; color:var(--text-main); margin-bottom:0.35rem; display:block;">Selecionar
+                  Etapa do Funil CRM</label>
+                <select id="wz-select-crm-status" class="form-control"
+                  style="width:100%; padding:0.65rem 0.9rem; background:rgba(0,0,0,0.3); border:1px solid var(--border-color); border-radius:var(--radius-sm); color:var(--text-main); outline:none;"
+                  onchange="updateWizardCrmCount()">
                   <option value="ALL">Todos os Leads do CRM</option>
                   <option value="NOVO">Apenas Novos Leads</option>
                   <option value="EM_ATENDIMENTO">Em Atendimento</option>
@@ -1436,10 +1804,12 @@
                 </select>
               </div>
 
-              <div style="background:rgba(16, 185, 129, 0.08); border:1px solid rgba(16, 185, 129, 0.25); border-radius:var(--radius-sm); padding:0.85rem 1rem; display:flex; align-items:center; justify-content:space-between;">
+              <div
+                style="background:rgba(16, 185, 129, 0.08); border:1px solid rgba(16, 185, 129, 0.25); border-radius:var(--radius-sm); padding:0.85rem 1rem; display:flex; align-items:center; justify-content:space-between;">
                 <div>
                   <span style="font-size:0.85rem; font-weight:600; color:#34d399;">Leads disponíveis no CRM:</span>
-                  <p style="font-size:0.74rem; color:var(--text-muted); margin:0;">Serão incluídos automaticamente na régua de disparos.</p>
+                  <p style="font-size:0.74rem; color:var(--text-muted); margin:0;">Serão incluídos automaticamente na
+                    régua de disparos.</p>
                 </div>
                 <span id="wz-crm-leads-count" style="font-size:1.25rem; font-weight:800; color:#34d399;">0</span>
               </div>
@@ -1461,7 +1831,8 @@
                   </span>
                   <span class="message-step-delay">Envio inicial</span>
                 </div>
-                <textarea id="wz-msg-1" class="message-textarea" placeholder="Digite a primeira mensagem...">Olá {nome}, tudo bem? Sou especialista da C7 Contempla. Vi seu interesse em uma cota de {categoria} no valor de R$ {credito}. Posso te apresentar opções sem juros?</textarea>
+                <textarea id="wz-msg-1" class="message-textarea"
+                  placeholder="Digite a primeira mensagem...">Olá {nome}, tudo bem? Sou especialista da C7 Contempla. Vi seu interesse em uma cota de {categoria} no valor de R$ {credito}. Posso te apresentar opções sem juros?</textarea>
                 <div class="variables-hint">
                   <span>Variáveis:</span>
                   <span class="variable-chip" onclick="insertWzTag('wz-msg-1', '{nome}')">{nome}</span>
@@ -1479,7 +1850,8 @@
                   </span>
                   <span class="message-step-delay">24 horas após se sem resposta</span>
                 </div>
-                <textarea id="wz-msg-2" class="message-textarea" placeholder="Digite a segunda mensagem de follow-up...">{nome}, consegui simular duas administradoras com taxas administrativas promocionais para o seu perfil. Deseja que eu envie a tabela comparativa aqui no WhatsApp?</textarea>
+                <textarea id="wz-msg-2" class="message-textarea"
+                  placeholder="Digite a segunda mensagem de follow-up...">{nome}, consegui simular duas administradoras com taxas administrativas promocionais para o seu perfil. Deseja que eu envie a tabela comparativa aqui no WhatsApp?</textarea>
                 <div class="variables-hint">
                   <span>Variáveis:</span>
                   <span class="variable-chip" onclick="insertWzTag('wz-msg-2', '{nome}')">{nome}</span>
@@ -1496,7 +1868,8 @@
                   </span>
                   <span class="message-step-delay">48 horas após se sem resposta</span>
                 </div>
-                <textarea id="wz-msg-3" class="message-textarea" placeholder="Digite a terceira mensagem...">{nome}, última chamada: estamos fechando o grupo com parcelas reduzidas até a contemplação. Se ainda tiver interesse em planejar sem juros, me avise!</textarea>
+                <textarea id="wz-msg-3" class="message-textarea"
+                  placeholder="Digite a terceira mensagem...">{nome}, última chamada: estamos fechando o grupo com parcelas reduzidas até a contemplação. Se ainda tiver interesse em planejar sem juros, me avise!</textarea>
                 <div class="variables-hint">
                   <span>Variáveis:</span>
                   <span class="variable-chip" onclick="insertWzTag('wz-msg-3', '{nome}')">{nome}</span>
@@ -1510,16 +1883,20 @@
             <h3>Revisão da Campanha</h3>
             <p>Confira os parâmetros antes de iniciar os disparos automáticos.</p>
 
-            <div style="background:rgba(255, 255, 255, 0.03); border:1px solid var(--border-color); border-radius:var(--radius-md); padding:1.25rem; display:flex; flex-direction:column; gap:0.75rem;">
-              <div style="display:flex; justify-content:space-between; border-bottom:1px solid rgba(255, 255, 255, 0.05); padding-bottom:0.5rem;">
+            <div
+              style="background:rgba(255, 255, 255, 0.03); border:1px solid var(--border-color); border-radius:var(--radius-md); padding:1.25rem; display:flex; flex-direction:column; gap:0.75rem;">
+              <div
+                style="display:flex; justify-content:space-between; border-bottom:1px solid rgba(255, 255, 255, 0.05); padding-bottom:0.5rem;">
                 <span style="color:var(--text-muted); font-size:0.85rem;">Nome da Campanha:</span>
                 <strong id="wz-review-nome" style="font-size:0.88rem; color:var(--text-main);">-</strong>
               </div>
-              <div style="display:flex; justify-content:space-between; border-bottom:1px solid rgba(255, 255, 255, 0.05); padding-bottom:0.5rem;">
+              <div
+                style="display:flex; justify-content:space-between; border-bottom:1px solid rgba(255, 255, 255, 0.05); padding-bottom:0.5rem;">
                 <span style="color:var(--text-muted); font-size:0.85rem;">Origem dos Leads:</span>
                 <strong id="wz-review-source" style="font-size:0.88rem; color:var(--primary);">-</strong>
               </div>
-              <div style="display:flex; justify-content:space-between; border-bottom:1px solid rgba(255, 255, 255, 0.05); padding-bottom:0.5rem;">
+              <div
+                style="display:flex; justify-content:space-between; border-bottom:1px solid rgba(255, 255, 255, 0.05); padding-bottom:0.5rem;">
                 <span style="color:var(--text-muted); font-size:0.85rem;">Total de Prospects Selecionados:</span>
                 <strong id="wz-review-count" style="font-size:0.95rem; color:#34d399;">0</strong>
               </div>
@@ -1529,8 +1906,10 @@
               </div>
             </div>
 
-            <div style="margin-top:1.25rem; padding:0.85rem; background:rgba(14, 165, 233, 0.08); border:1px solid rgba(14, 165, 233, 0.25); border-radius:var(--radius-sm); font-size:0.78rem; color:#93c5fd;">
-              🛡️ <strong>Modo Anti-Ban Ativo:</strong> Disparos em fila com intervalos dinâmicos (15-30s) e leitura de status de entrega.
+            <div
+              style="margin-top:1.25rem; padding:0.85rem; background:rgba(14, 165, 233, 0.08); border:1px solid rgba(14, 165, 233, 0.25); border-radius:var(--radius-sm); font-size:0.78rem; color:#93c5fd;">
+              🛡️ <strong>Modo Anti-Ban Ativo:</strong> Disparos em fila com intervalos dinâmicos (15-30s) e leitura de
+              status de entrega.
             </div>
           </div>
 
@@ -1539,8 +1918,11 @@
             <button type="button" class="btn btn-secondary" id="wz-btn-prev" onclick="wizardStepPrev()">Voltar</button>
             <div style="display:flex; gap:0.5rem;">
               <button type="button" class="btn btn-secondary" onclick="closeCriarCampanhaModal()">Cancelar</button>
-              <button type="button" class="btn btn-primary" id="wz-btn-next" onclick="wizardStepNext()">Próximo &gt;</button>
-              <button type="button" class="btn btn-primary" id="wz-btn-finish" style="display:none; background:linear-gradient(135deg, #10b981 0%, #059669 100%);" onclick="concluirCriacaoCampanha()">Iniciar Campanha</button>
+              <button type="button" class="btn btn-primary" id="wz-btn-next" onclick="wizardStepNext()">Próximo
+                &gt;</button>
+              <button type="button" class="btn btn-primary" id="wz-btn-finish"
+                style="display:none; background:linear-gradient(135deg, #10b981 0%, #059669 100%);"
+                onclick="concluirCriacaoCampanha()">Iniciar Campanha</button>
             </div>
           </div>
         </div>
@@ -1550,71 +1932,110 @@
 
   <!-- MODAL: CONEXÃO WHATSAPP & CONFIGURAÇÕES (EVOLUTION API) -->
   <div class="modal-overlay" id="modal-whatsapp-config">
-    <div class="modal-content" style="max-width:540px; background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-md); padding:1.5rem;">
-      <div class="modal-header" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.25rem; border-bottom:1px solid var(--border-color); padding-bottom:0.75rem;">
+    <div class="modal-content"
+      style="max-width:540px; background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-md); padding:1.5rem;">
+      <div class="modal-header"
+        style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.25rem; border-bottom:1px solid var(--border-color); padding-bottom:0.75rem;">
         <div style="display:flex; align-items:center; gap:0.65rem;">
-          <div style="width:2.2rem; height:2.2rem; border-radius:8px; background:rgba(16, 185, 129, 0.15); color:#10b981; display:flex; align-items:center; justify-content:center;">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          <div
+            style="width:2.2rem; height:2.2rem; border-radius:8px; background:rgba(16, 185, 129, 0.15); color:#10b981; display:flex; align-items:center; justify-content:center;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path
+                d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+            </svg>
           </div>
           <div>
             <h3 style="font-size:1.1rem; color:var(--text-main); margin:0;">Conexão WhatsApp (Evolution API)</h3>
             <p style="font-size:0.75rem; color:var(--text-muted); margin:0;">Status da Instância e disparos reais</p>
           </div>
         </div>
-        <button class="modal-close" onclick="closeWhatsAppConfigModal()" style="background:transparent; border:none; color:var(--text-muted); font-size:1.5rem; cursor:pointer;">&times;</button>
+        <button class="modal-close" onclick="closeWhatsAppConfigModal()"
+          style="background:transparent; border:none; color:var(--text-muted); font-size:1.5rem; cursor:pointer;">&times;</button>
       </div>
 
       <div style="display:flex; flex-direction:column; gap:1.1rem;">
         <!-- Banner de Status da Conexão -->
-        <div id="wa-status-card" style="background:rgba(239, 68, 68, 0.08); border:1px solid rgba(239, 68, 68, 0.25); border-radius:var(--radius-md); padding:0.9rem; display:flex; align-items:center; gap:0.85rem;">
-          <div id="wa-status-dot" style="width:10px; height:10px; border-radius:50%; background:#ef4444; box-shadow:0 0 8px #ef4444; flex-shrink:0;"></div>
+        <div id="wa-status-card"
+          style="background:rgba(239, 68, 68, 0.08); border:1px solid rgba(239, 68, 68, 0.25); border-radius:var(--radius-md); padding:0.9rem; display:flex; align-items:center; gap:0.85rem;">
+          <div id="wa-status-dot"
+            style="width:10px; height:10px; border-radius:50%; background:#ef4444; box-shadow:0 0 8px #ef4444; flex-shrink:0;">
+          </div>
           <div style="flex:1;">
             <strong id="wa-status-title" style="color:#f87171; font-size:0.88rem;">Instância Desconectada</strong>
-            <p id="wa-status-desc" style="font-size:0.75rem; color:var(--text-muted); margin:0.15rem 0 0;">Configure a URL e a Chave da Evolution API abaixo para conectar.</p>
+            <p id="wa-status-desc" style="font-size:0.75rem; color:var(--text-muted); margin:0.15rem 0 0;">Configure a
+              URL e a Chave da Evolution API abaixo para conectar.</p>
           </div>
-          <span id="wa-status-badge" style="font-size:0.7rem; background:#ef4444; color:white; padding:0.15rem 0.55rem; border-radius:9999px; font-weight:700;">Inativo</span>
+          <span id="wa-status-badge"
+            style="font-size:0.7rem; background:#ef4444; color:white; padding:0.15rem 0.55rem; border-radius:9999px; font-weight:700;">Inativo</span>
         </div>
 
         <!-- Área de Exibição de QR Code (quando gerado) -->
-        <div id="wa-qrcode-container" style="display:none; text-align:center; padding:1rem; background:rgba(0,0,0,0.3); border:1px dashed #38bdf8; border-radius:var(--radius-md);">
-          <p style="font-size:0.82rem; color:#38bdf8; font-weight:600; margin-bottom:0.75rem;">Escaneie o QR Code no seu WhatsApp (Aparelhos Conectados):</p>
-          <img id="wa-qrcode-img" src="" alt="QR Code WhatsApp" style="max-width:200px; max-height:200px; border-radius:8px; background:white; padding:8px; margin:0 auto; display:block;">
-          <p style="font-size:0.72rem; color:var(--text-muted); margin-top:0.6rem;">Aguardando leitura do QR Code pelo celular...</p>
+        <div id="wa-qrcode-container"
+          style="display:none; text-align:center; padding:1rem; background:rgba(0,0,0,0.3); border:1px dashed #38bdf8; border-radius:var(--radius-md);">
+          <p style="font-size:0.82rem; color:#38bdf8; font-weight:600; margin-bottom:0.75rem;">Escaneie o QR Code no seu
+            WhatsApp (Aparelhos Conectados):</p>
+          <img id="wa-qrcode-img" src="" alt="QR Code WhatsApp"
+            style="max-width:200px; max-height:200px; border-radius:8px; background:white; padding:8px; margin:0 auto; display:block;">
+          <p style="font-size:0.72rem; color:var(--text-muted); margin-top:0.6rem;">Aguardando leitura do QR Code pelo
+            celular...</p>
         </div>
 
         <!-- Campos de Configuração da Evolution API -->
         <div class="form-group" style="margin-bottom:0;">
-          <label style="font-size:0.82rem; font-weight:600; color:var(--text-main); margin-bottom:0.35rem; display:block;">URL do Servidor Evolution API</label>
-          <input type="url" id="wa-input-api-url" class="form-control" placeholder="Ex: http://localhost:8080 ou https://evolution.seudominio.com" style="width:100%; padding:0.6rem 0.85rem; background:rgba(0,0,0,0.3); border:1px solid var(--border-color); border-radius:var(--radius-sm); color:var(--text-main); font-size:0.84rem; outline:none;">
+          <label
+            style="font-size:0.82rem; font-weight:600; color:var(--text-main); margin-bottom:0.35rem; display:block;">URL
+            do Servidor Evolution API</label>
+          <input type="url" id="wa-input-api-url" class="form-control"
+            placeholder="Ex: http://localhost:8080 ou https://evolution.seudominio.com"
+            style="width:100%; padding:0.6rem 0.85rem; background:rgba(0,0,0,0.3); border:1px solid var(--border-color); border-radius:var(--radius-sm); color:var(--text-main); font-size:0.84rem; outline:none;">
         </div>
 
         <div style="display:grid; grid-template-columns: 1fr 1fr; gap:0.75rem;">
           <div class="form-group" style="margin-bottom:0;">
-            <label style="font-size:0.82rem; font-weight:600; color:var(--text-main); margin-bottom:0.35rem; display:block;">Nome da Instância</label>
-            <input type="text" id="wa-input-instance" class="form-control" placeholder="Ex: c7contempla" style="width:100%; padding:0.6rem 0.85rem; background:rgba(0,0,0,0.3); border:1px solid var(--border-color); border-radius:var(--radius-sm); color:var(--text-main); font-size:0.84rem; outline:none;">
+            <label
+              style="font-size:0.82rem; font-weight:600; color:var(--text-main); margin-bottom:0.35rem; display:block;">Nome
+              da Instância</label>
+            <input type="text" id="wa-input-instance" class="form-control" placeholder="Ex: c7contempla"
+              style="width:100%; padding:0.6rem 0.85rem; background:rgba(0,0,0,0.3); border:1px solid var(--border-color); border-radius:var(--radius-sm); color:var(--text-main); font-size:0.84rem; outline:none;">
           </div>
           <div class="form-group" style="margin-bottom:0;">
-            <label style="font-size:0.82rem; font-weight:600; color:var(--text-main); margin-bottom:0.35rem; display:block;">API Key (Global ou da Instância)</label>
-            <input type="password" id="wa-input-apikey" class="form-control" placeholder="Chave de autenticação" style="width:100%; padding:0.6rem 0.85rem; background:rgba(0,0,0,0.3); border:1px solid var(--border-color); border-radius:var(--radius-sm); color:var(--text-main); font-size:0.84rem; outline:none;">
+            <label
+              style="font-size:0.82rem; font-weight:600; color:var(--text-main); margin-bottom:0.35rem; display:block;">API
+              Key (Global ou da Instância)</label>
+            <input type="password" id="wa-input-apikey" class="form-control" placeholder="Chave de autenticação"
+              style="width:100%; padding:0.6rem 0.85rem; background:rgba(0,0,0,0.3); border:1px solid var(--border-color); border-radius:var(--radius-sm); color:var(--text-main); font-size:0.84rem; outline:none;">
           </div>
         </div>
 
         <div class="form-group" style="margin-bottom:0;">
-          <label style="font-size:0.82rem; font-weight:600; color:var(--text-main); margin-bottom:0.35rem; display:block;">Intervalo Anti-Ban entre Disparos</label>
-          <select id="select-antiban-interval" class="form-control" style="width:100%; padding:0.6rem 0.85rem; background:rgba(0,0,0,0.3); border:1px solid var(--border-color); border-radius:var(--radius-sm); color:var(--text-main); outline:none; font-size:0.84rem;">
+          <label
+            style="font-size:0.82rem; font-weight:600; color:var(--text-main); margin-bottom:0.35rem; display:block;">Intervalo
+            Anti-Ban entre Disparos</label>
+          <select id="select-antiban-interval" class="form-control"
+            style="width:100%; padding:0.6rem 0.85rem; background:rgba(0,0,0,0.3); border:1px solid var(--border-color); border-radius:var(--radius-sm); color:var(--text-main); outline:none; font-size:0.84rem;">
             <option value="15-30" selected>15 a 30 segundos (Recomendado para campanhas médias)</option>
             <option value="30-60">30 a 60 segundos (Máxima segurança)</option>
             <option value="5-15">5 a 15 segundos (Disparos rápidos)</option>
           </select>
         </div>
 
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-top:0.35rem;">
-          <button type="button" class="btn btn-secondary" id="btn-wa-qrcode" onclick="gerarQrCodeWhatsApp()" style="font-size:0.82rem; padding:0.55rem 0.9rem;">
-            📷 Gerar QR Code
-          </button>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-top:0.35rem;">
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary" id="btn-wa-qrcode" onclick="gerarQrCodeWhatsApp()"
+              style="font-size:0.82rem; padding:0.55rem 0.9rem;">
+              📷 Gerar QR Code
+            </button>
+            <button type="button" class="btn btn-secondary" id="btn-wa-disconnect" onclick="desvincularWhatsApp()"
+              title="Desconectar celular atual para vincular outro aparelho"
+              style="font-size:0.82rem; padding:0.55rem 0.9rem; color:#f87171; border-color:rgba(239, 68, 68, 0.35); background:rgba(239, 68, 68, 0.1);">
+              🔌 Desvincular Celular
+            </button>
+          </div>
           <div style="display:flex; gap:0.5rem;">
-            <button type="button" class="btn btn-secondary" onclick="closeWhatsAppConfigModal()" style="font-size:0.82rem; padding:0.55rem 0.9rem;">Fechar</button>
-            <button type="button" class="btn btn-primary" id="btn-wa-test" onclick="salvarETestarEvolutionApi()" style="font-size:0.82rem; padding:0.55rem 1rem;">Salvar & Testar</button>
+            <button type="button" class="btn btn-secondary" onclick="closeWhatsAppConfigModal()"
+              style="font-size:0.82rem; padding:0.55rem 0.9rem;">Fechar</button>
+            <button type="button" class="btn btn-primary" id="btn-wa-test" onclick="salvarETestarEvolutionApi()"
+              style="font-size:0.82rem; padding:0.55rem 1rem;">Salvar & Testar</button>
           </div>
         </div>
       </div>
@@ -1700,7 +2121,7 @@
       try {
         localStorage.removeItem('consorcio_user_role');
         sessionStorage.clear();
-      } catch(e) {}
+      } catch (e) { }
       if (typeof window.handleLogout === 'function') {
         window.handleLogout();
       } else {
@@ -1708,6 +2129,7 @@
       }
     }
   </script>
-  <script type="module" src="app.js?v=20261127_v115"></script>
+  <script type="module" src="app.js?v=20261129_v116"></script>
 </body>
+
 </html>
