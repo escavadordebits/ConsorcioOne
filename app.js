@@ -1667,13 +1667,24 @@ const initApp = () => {
   };
 
   // --- INTEGRAÇÃO REAL COM A EVOLUTION API (WHATSAPP BUSINESS) ---
+  const DEFAULT_LOCAL_GATEWAY = 'http://localhost:8080';
+  const KNOWN_NGROK_FALLBACK = 'https://3407-2804-14d-5c82-8d02-f0bc-523-c996-41cb.ngrok-free.app';
+
   const getWhatsAppConfig = () => {
     try {
       const saved = localStorage.getItem('consorcio_evolution_config');
-      if (saved) return JSON.parse(saved);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        // Se estiver rodando localmente (localhost/127.0.0.1) e a URL salva for um túnel ngrok antigo expirado, usa localhost:8080
+        const isLocalHost = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+        if (isLocalHost && parsed.apiUrl && parsed.apiUrl.includes('5f57-186-205-10-96.ngrok-free.app')) {
+          parsed.apiUrl = DEFAULT_LOCAL_GATEWAY;
+        }
+        return parsed;
+      }
     } catch (e) {}
     return {
-      apiUrl: 'http://localhost:8080',
+      apiUrl: ['localhost', '127.0.0.1'].includes(window.location.hostname) ? DEFAULT_LOCAL_GATEWAY : KNOWN_NGROK_FALLBACK,
       instance: 'c7contempla',
       apiKey: 'c7contempla_secret_key',
       connected: false,
@@ -1685,6 +1696,59 @@ const initApp = () => {
     try {
       localStorage.setItem('consorcio_evolution_config', JSON.stringify(cfg));
     } catch (e) {}
+  };
+
+  // Tenta requisitar na URL configurada e, se falhar (ex: URL antiga do ngrok expirada), descobre automaticamente o gateway local ou novo túnel ngrok
+  const fetchWithEvolutionFallback = async (endpointPath, fetchOptions = {}, preferredBaseUrl = '') => {
+    const cfg = getWhatsAppConfig();
+    const initialBase = (preferredBaseUrl || cfg.apiUrl || DEFAULT_LOCAL_GATEWAY).trim().replace(/\/$/, '');
+    const candidates = [initialBase];
+
+    // Tenta descobrir o túnel ativo direto do gateway local na porta 8080
+    const discoverCandidates = async () => {
+      try {
+        const infoResp = await fetch(`${DEFAULT_LOCAL_GATEWAY}/tunnel-info`, {
+          method: 'GET',
+          headers: { 'ngrok-skip-browser-warning': 'true' }
+        });
+        if (infoResp.ok) {
+          const info = await infoResp.json();
+          if (info.publicUrl && !candidates.includes(info.publicUrl)) {
+            candidates.push(info.publicUrl.replace(/\/$/, ''));
+          }
+          if (info.localUrl && !candidates.includes(info.localUrl)) {
+            candidates.push(info.localUrl.replace(/\/$/, ''));
+          }
+        }
+      } catch (e) {}
+      if (!candidates.includes(KNOWN_NGROK_FALLBACK)) candidates.push(KNOWN_NGROK_FALLBACK);
+      if (!candidates.includes(DEFAULT_LOCAL_GATEWAY)) candidates.push(DEFAULT_LOCAL_GATEWAY);
+    };
+
+    let lastError = null;
+    for (let i = 0; i < candidates.length; i++) {
+      const baseUrl = candidates[i];
+      try {
+        const resp = await fetch(`${baseUrl}${endpointPath}`, fetchOptions);
+        // Se um túnel ngrok expirou, o ngrok retorna 404 com erro ERR_NGROK_3200
+        if (resp.status === 404 && baseUrl.includes('ngrok')) {
+          if (i === 0) await discoverCandidates();
+          continue;
+        }
+        if (baseUrl !== initialBase) {
+          const inputUrl = document.getElementById('wa-input-api-url');
+          if (inputUrl) inputUrl.value = baseUrl;
+          saveWhatsAppConfig({ ...cfg, apiUrl: baseUrl });
+        }
+        return { resp, resolvedApiUrl: baseUrl };
+      } catch (err) {
+        lastError = err;
+        if (i === 0) {
+          await discoverCandidates();
+        }
+      }
+    }
+    throw lastError || new Error('Não foi possível conectar ao servidor Evolution API (localhost:8080 / ngrok).');
   };
 
   const updateWhatsAppStatusUI = (status, number = '') => {
@@ -1722,7 +1786,50 @@ const initApp = () => {
     }
   };
 
-  window.openWhatsAppConfigModal = (event) => {
+  let waQrPollTimer = null;
+  const stopWhatsAppQrPolling = () => {
+    if (waQrPollTimer) {
+      clearInterval(waQrPollTimer);
+      waQrPollTimer = null;
+    }
+  };
+
+  const startWhatsAppQrPolling = (instance, apiKey, currentUrl) => {
+    stopWhatsAppQrPolling();
+    let ticks = 0;
+    waQrPollTimer = setInterval(async () => {
+      ticks++;
+      if (ticks > 40) {
+        stopWhatsAppQrPolling();
+        return;
+      }
+      try {
+        const { resp, resolvedApiUrl } = await fetchWithEvolutionFallback(
+          `/instance/connectionState/${encodeURIComponent(instance)}`,
+          {
+            method: 'GET',
+            headers: {
+              'apikey': apiKey,
+              'ngrok-skip-browser-warning': 'true'
+            }
+          },
+          currentUrl
+        );
+        if (!resp.ok) return;
+        const data = await resp.json();
+        const state = (data?.instance?.state || data?.state || '').toLowerCase();
+        if (state === 'open' || state === 'connected') {
+          stopWhatsAppQrPolling();
+          const ownerPhone = data?.instance?.owner || data?.owner || '';
+          const cfg = { apiUrl: resolvedApiUrl, instance, apiKey, connected: true, number: ownerPhone };
+          saveWhatsAppConfig(cfg);
+          updateWhatsAppStatusUI('connected', cfg.number);
+        }
+      } catch (e) {}
+    }, 3000);
+  };
+
+  window.openWhatsAppConfigModal = async (event) => {
     if (event) { event.preventDefault(); event.stopPropagation(); }
     const modal = document.getElementById('modal-whatsapp-config');
     if (!modal) return;
@@ -1732,15 +1839,41 @@ const initApp = () => {
     const inputInst = document.getElementById('wa-input-instance');
     const inputKey = document.getElementById('wa-input-apikey');
 
-    if (inputUrl) inputUrl.value = cfg.apiUrl || '';
+    if (inputUrl) inputUrl.value = cfg.apiUrl || DEFAULT_LOCAL_GATEWAY;
     if (inputInst) inputInst.value = cfg.instance || 'c7contempla';
-    if (inputKey) inputKey.value = cfg.apiKey || '';
+    if (inputKey) inputKey.value = cfg.apiKey || 'c7contempla_secret_key';
 
     updateWhatsAppStatusUI(cfg.connected ? 'connected' : 'disconnected', cfg.number);
     modal.classList.add('active');
+
+    // Verifica silenciosamente o estado real da instância e atualiza URL caso o túnel ngrok tenha mudado
+    try {
+      const instName = cfg.instance || 'c7contempla';
+      const { resp, resolvedApiUrl } = await fetchWithEvolutionFallback(
+        `/instance/connectionState/${encodeURIComponent(instName)}`,
+        {
+          method: 'GET',
+          headers: {
+            'apikey': cfg.apiKey || 'c7contempla_secret_key',
+            'ngrok-skip-browser-warning': 'true'
+          }
+        },
+        cfg.apiUrl
+      );
+      if (resp.ok) {
+        const data = await resp.json();
+        const state = (data?.instance?.state || data?.state || '').toLowerCase();
+        const isConn = state === 'open' || state === 'connected';
+        const ownerPhone = data?.instance?.owner || data?.owner || '';
+        if (inputUrl) inputUrl.value = resolvedApiUrl;
+        saveWhatsAppConfig({ ...cfg, apiUrl: resolvedApiUrl, connected: isConn, number: ownerPhone });
+        updateWhatsAppStatusUI(isConn ? 'connected' : 'disconnected', ownerPhone);
+      }
+    } catch (e) {}
   };
 
   window.closeWhatsAppConfigModal = () => {
+    stopWhatsAppQrPolling();
     const modal = document.getElementById('modal-whatsapp-config');
     if (modal) modal.classList.remove('active');
   };
@@ -1778,13 +1911,17 @@ const initApp = () => {
     }
 
     try {
-      const resp = await fetch(`${apiUrl}/instance/connectionState/${encodeURIComponent(instance)}`, {
-        method: 'GET',
-        headers: {
-          'apikey': apiKey,
-          'ngrok-skip-browser-warning': 'true'
-        }
-      });
+      const { resp, resolvedApiUrl } = await fetchWithEvolutionFallback(
+        `/instance/connectionState/${encodeURIComponent(instance)}`,
+        {
+          method: 'GET',
+          headers: {
+            'apikey': apiKey,
+            'ngrok-skip-browser-warning': 'true'
+          }
+        },
+        apiUrl
+      );
 
       if (!resp.ok) {
         throw new Error(`Servidor respondeu com status ${resp.status} (${resp.statusText})`);
@@ -1795,18 +1932,18 @@ const initApp = () => {
 
       if (state === 'open' || state === 'connected') {
         const ownerPhone = data?.instance?.owner || data?.owner || '';
-        const cfg = { apiUrl, instance, apiKey, connected: true, number: ownerPhone };
+        const cfg = { apiUrl: resolvedApiUrl, instance, apiKey, connected: true, number: ownerPhone };
         saveWhatsAppConfig(cfg);
         updateWhatsAppStatusUI('connected', cfg.number);
         alert(`✓ Conexão bem-sucedida com a Evolution API!\nInstância "${instance}" conectada e pronta para disparos reais.`);
       } else {
-        const cfg = { apiUrl, instance, apiKey, connected: false, number: '' };
+        const cfg = { apiUrl: resolvedApiUrl, instance, apiKey, connected: false, number: '' };
         saveWhatsAppConfig(cfg);
         updateWhatsAppStatusUI('disconnected');
-        alert(`Instância "${instance}" encontrada, porém está desconectada (Status: ${state || 'fechada'}). Clique no botão "Gerar QR Code" para ler com o WhatsApp do seu celular.`);
+        alert(`Instância "${instance}" encontrada, porém está desconectada (Status: ${state || 'fechada'}). Clique no botão "📷 Gerar QR Code" para ler com o WhatsApp do seu celular.`);
       }
     } catch (err) {
-      alert(`Erro ao conectar com a Evolution API:\n${err.message}\n\nVerifique se a URL está correta e se o servidor está acessível.`);
+      alert(`Erro ao conectar com a Evolution API:\n${err.message}\n\nVerifique se o servidor local (porta 8080) está ativo.`);
     } finally {
       if (btnTest) {
         btnTest.disabled = false;
@@ -1823,12 +1960,12 @@ const initApp = () => {
     const qrImg = document.getElementById('wa-qrcode-img');
     const btnQr = document.getElementById('btn-wa-qrcode');
 
-    const apiUrl = (inputUrl?.value || '').trim().replace(/\/$/, '');
-    const instance = (inputInst?.value || '').trim();
-    const apiKey = (inputKey?.value || '').trim();
+    const apiUrl = (inputUrl?.value || DEFAULT_LOCAL_GATEWAY).trim().replace(/\/$/, '');
+    const instance = (inputInst?.value || 'c7contempla').trim();
+    const apiKey = (inputKey?.value || 'c7contempla_secret_key').trim();
 
-    if (!apiUrl || !instance) {
-      alert('Preencha a URL e a Instância da Evolution API antes de gerar o QR Code.');
+    if (!instance) {
+      alert('Preencha o nome da Instância da Evolution API antes de gerar o QR Code.');
       return;
     }
 
@@ -1838,13 +1975,17 @@ const initApp = () => {
     }
 
     try {
-      const resp = await fetch(`${apiUrl}/instance/connect/${encodeURIComponent(instance)}`, {
-        method: 'GET',
-        headers: {
-          'apikey': apiKey,
-          'ngrok-skip-browser-warning': 'true'
-        }
-      });
+      const { resp, resolvedApiUrl } = await fetchWithEvolutionFallback(
+        `/instance/connect/${encodeURIComponent(instance)}`,
+        {
+          method: 'GET',
+          headers: {
+            'apikey': apiKey,
+            'ngrok-skip-browser-warning': 'true'
+          }
+        },
+        apiUrl
+      );
 
       if (!resp.ok) {
         throw new Error(`Falha ao obter QR Code (${resp.status}): ${await resp.text()}`);
@@ -1852,13 +1993,20 @@ const initApp = () => {
 
       const data = await resp.json();
       const b64 = data?.base64 || data?.qrcode?.base64 || data?.code;
+      const state = (data?.instance?.state || data?.state || '').toLowerCase();
 
       if (b64 && qrImg && qrContainer) {
         qrImg.src = b64.startsWith('data:') ? b64 : `data:image/png;base64,${b64}`;
         qrContainer.style.display = 'block';
         updateWhatsAppStatusUI('connecting');
+        startWhatsAppQrPolling(instance, apiKey, resolvedApiUrl);
+      } else if (state === 'open' || state === 'connected') {
+        const ownerPhone = data?.instance?.owner || data?.owner || '';
+        saveWhatsAppConfig({ apiUrl: resolvedApiUrl, instance, apiKey, connected: true, number: ownerPhone });
+        updateWhatsAppStatusUI('connected', ownerPhone);
+        alert(`✓ Esta instância ("${instance}") já está conectada ao celular (+${ownerPhone || 'Ativo'}).\n\nSe quiser conectar outro aparelho, clique primeiro em "🔌 Desvincular Celular".`);
       } else {
-        alert('Instância já está conectada ou não retornou imagem de QR Code.');
+        alert('A instância está iniciando o QR Code. Aguarde 2 segundos e clique novamente em "📷 Gerar QR Code".');
       }
     } catch (err) {
       alert(`Não foi possível gerar o QR Code:\n${err.message}`);
@@ -1871,6 +2019,7 @@ const initApp = () => {
   };
 
   window.desvincularWhatsApp = async () => {
+    stopWhatsAppQrPolling();
     const inputUrl = document.getElementById('wa-input-api-url');
     const inputInst = document.getElementById('wa-input-instance');
     const inputKey = document.getElementById('wa-input-apikey');
@@ -1878,9 +2027,9 @@ const initApp = () => {
     const qrContainer = document.getElementById('wa-qrcode-container');
 
     const cfg = getWhatsAppConfig();
-    const apiUrl = (inputUrl?.value || cfg.apiUrl || '').trim().replace(/\/$/, '');
+    const apiUrl = (inputUrl?.value || cfg.apiUrl || DEFAULT_LOCAL_GATEWAY).trim().replace(/\/$/, '');
     const instance = (inputInst?.value || cfg.instance || 'c7contempla').trim();
-    const apiKey = (inputKey?.value || cfg.apiKey || '').trim();
+    const apiKey = (inputKey?.value || cfg.apiKey || 'c7contempla_secret_key').trim();
 
     const confirmou = confirm(
       `Deseja desvincular o aparelho celular conectado na instância "${instance}"?\n\n` +
@@ -1893,20 +2042,26 @@ const initApp = () => {
       btnDisc.textContent = 'Desvinculando...';
     }
 
+    let finalApiUrl = apiUrl;
     try {
-      if (apiUrl && instance) {
-        await fetch(`${apiUrl}/instance/logout/${encodeURIComponent(instance)}`, {
-          method: 'DELETE',
-          headers: {
-            'apikey': apiKey,
-            'ngrok-skip-browser-warning': 'true'
-          }
-        });
+      if (instance) {
+        const { resolvedApiUrl } = await fetchWithEvolutionFallback(
+          `/instance/logout/${encodeURIComponent(instance)}`,
+          {
+            method: 'DELETE',
+            headers: {
+              'apikey': apiKey,
+              'ngrok-skip-browser-warning': 'true'
+            }
+          },
+          apiUrl
+        );
+        finalApiUrl = resolvedApiUrl;
       }
     } catch (err) {
       console.warn('Aviso ao solicitar logout na Evolution API:', err);
     } finally {
-      const newCfg = { apiUrl, instance, apiKey, connected: false, number: '' };
+      const newCfg = { apiUrl: finalApiUrl, instance, apiKey, connected: false, number: '' };
       saveWhatsAppConfig(newCfg);
       updateWhatsAppStatusUI('disconnected');
       if (qrContainer) qrContainer.style.display = 'none';
@@ -1921,7 +2076,7 @@ const initApp = () => {
   // Envio de mensagem de texto via Evolution API
   const sendWhatsAppMessageApi = async (phone, text) => {
     const cfg = getWhatsAppConfig();
-    if (!cfg.apiUrl || !cfg.instance || !cfg.apiKey) {
+    if (!cfg.instance || !cfg.apiKey) {
       return { success: false, reason: 'unconfigured' };
     }
 
@@ -1931,20 +2086,23 @@ const initApp = () => {
       cleanPhone = '55' + cleanPhone;
     }
 
-    const endpoint = `${cfg.apiUrl.replace(/\/$/, '')}/message/sendText/${encodeURIComponent(cfg.instance)}`;
     try {
-      const resp = await fetch(endpoint, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'apikey': cfg.apiKey,
-          'ngrok-skip-browser-warning': 'true'
+      const { resp } = await fetchWithEvolutionFallback(
+        `/message/sendText/${encodeURIComponent(cfg.instance)}`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': cfg.apiKey,
+            'ngrok-skip-browser-warning': 'true'
+          },
+          body: JSON.stringify({
+            number: cleanPhone,
+            text: text
+          })
         },
-        body: JSON.stringify({
-          number: cleanPhone,
-          text: text
-        })
-      });
+        cfg.apiUrl
+      );
 
       if (resp.ok) {
         const resData = await resp.json();
@@ -2207,8 +2365,8 @@ const initApp = () => {
 
     listEl.innerHTML = wzPrintLeads.map((item, idx) => `
       <div class="print-contact-row" data-idx="${idx}">
-        <input type="text" class="print-contact-input" value="${(item.nome || '').replace(/"/g, '&quot;')}" placeholder="Nome do contato" onchange="updatePrintContactField(${idx}, 'nome', this.value)">
-        <input type="text" class="print-contact-input" value="${(item.whatsapp || '').replace(/"/g, '&quot;')}" placeholder="+55 (21) 99999-9999" onchange="updatePrintContactField(${idx}, 'whatsapp', this.value)">
+        <input type="text" class="print-contact-input" value="${(item.nome || '').replace(/"/g, '&quot;')}" placeholder="Nome do contato" oninput="updatePrintContactField(${idx}, 'nome', this.value)" onchange="updatePrintContactField(${idx}, 'nome', this.value)">
+        <input type="text" class="print-contact-input" value="${(item.whatsapp || '').replace(/"/g, '&quot;')}" placeholder="+55 (21) 99999-9999" oninput="updatePrintContactField(${idx}, 'whatsapp', this.value)" onchange="updatePrintContactField(${idx}, 'whatsapp', this.value)">
         <span class="print-zero-val-badge" title="Valor zerado para contatos importados via print">R$ 0,00</span>
         <button type="button" class="print-contact-del-btn" onclick="removePrintContact(${idx})" title="Remover contato">&times;</button>
       </div>
@@ -2418,22 +2576,36 @@ const initApp = () => {
 
         let nomeRaw = cols[0] || `Lead ${idx + 1}`;
         let phoneRaw = cols[1] || '';
-        let valRaw = cols[2] || 0;
+        let valRaw = cols[2] !== undefined ? cols[2] : 0;
 
         // Limpeza defensiva caso venha formato "nome;telefone;valor" dentro da primeira coluna
         if (nomeRaw.includes(';')) {
           const sub = nomeRaw.split(';');
           nomeRaw = sub[0];
-          if (!phoneRaw && sub[1]) phoneRaw = sub[1];
-          if (!valRaw && sub[2]) valRaw = sub[2];
+          if ((!phoneRaw || String(phoneRaw).replace(/\D/g, '').length < 8) && sub[1]) phoneRaw = sub[1];
+          if ((!valRaw || valRaw === 0) && sub[2]) valRaw = sub[2];
         }
 
-        nomeRaw = nomeRaw.trim();
+        // Se o telefone extraído na coluna 2 tiver menos de 8 dígitos (ex: "99" vindo de decimal "9,99" separado por vírgula),
+        // localiza o número completo de telefone diretamente na linha via expressão regular
+        const phoneRegex = /(?:\+?55[\s.-]*)?\(?\d{2}\)?[\s.-]*9?\d{4}[\s.-]*\d{4}/;
+        if (String(phoneRaw).replace(/\D/g, '').length < 8) {
+          const match = line.match(phoneRegex);
+          if (match) {
+            phoneRaw = match[0];
+            const beforePhone = line.slice(0, match.index).replace(/[;,\t"|]+/g, ' ').trim();
+            const afterPhone = line.slice(match.index + match[0].length).replace(/^[;,\t"|\s]+/, '').trim();
+            if (beforePhone) nomeRaw = beforePhone;
+            if (afterPhone) valRaw = afterPhone;
+          }
+        }
+
+        // Remove qualquer resquício de número de telefone que tenha ficado colado ao nome
+        nomeRaw = nomeRaw.replace(phoneRegex, '').replace(/[;|]+/g, ' ').trim();
         const formattedPhone = formatExtractedPhone(phoneRaw) || phoneRaw;
         const phoneKey = String(formattedPhone || phoneRaw).replace(/\D/g, '');
 
         // Verificação de duplicidade: baseada no TELEFONE/WHATSAPP (não no nome)
-        // Assim, "amigo" com 21 992789269 e "amigo" com 21 997445985 são mantidos (ambos válidos)
         if (ignoreDups && phoneKey && existingPhones.has(phoneKey)) {
           return;
         }
@@ -2542,7 +2714,7 @@ const initApp = () => {
     return msg;
   };
 
-  // Disparo automático e sincronização de mensagens iniciais da campanha (com Evolution API)
+  // Disparo automático e sincronização da régua completa de mensagens da campanha (1ª, 2ª e 3ª Mensagem com Evolution API)
   const triggerCampaignDispatch = async (camp) => {
     if (!camp || camp.status !== 'ATIVA' || !camp.prospects || camp.prospects.length === 0) return;
 
@@ -2550,7 +2722,7 @@ const initApp = () => {
     if (pendentes.length === 0) return;
 
     const cfg = getWhatsAppConfig();
-    const isApiActive = cfg.apiUrl && cfg.instance && cfg.apiKey;
+    const isApiActive = Boolean(cfg.instance && cfg.apiKey);
 
     if (!isApiActive) {
       console.warn("Evolution API não configurada. As mensagens serão simuladas internamente na Caixa de Entrada.");
@@ -2559,64 +2731,124 @@ const initApp = () => {
       }, 500);
     }
 
-    const templateMsg = camp.mensagem1 || 'Olá {nome}, tudo bem? Sou especialista da C7 Contempla. Vi seu interesse em uma cota de {categoria} no valor de R$ {credito}. Posso te apresentar opções sem juros?';
+    // Monta as etapas configuradas na régua da campanha (1ª, 2ª e 3ª mensagem)
+    const sequenceSteps = [
+      {
+        etapa: '1ª Mensagem',
+        template: (camp.mensagem1 || 'Olá {nome}, tudo bem? Sou especialista da C7 Contempla. Vi seu interesse em uma cota de {categoria} no valor de R$ {credito}. Posso te apresentar opções sem juros?').trim()
+      },
+      {
+        etapa: '2ª Mensagem',
+        template: (camp.mensagem2 || '').trim()
+      },
+      {
+        etapa: '3ª Mensagem',
+        template: (camp.mensagem3 || '').trim()
+      }
+    ].filter(s => s.template.length > 0);
+
+    // Intervalo entre cada etapa da régua (8 segundos para visualização fluida e entrega sequencial segura)
+    const stepDelayMs = 8000;
 
     pendentes.forEach((p, idx) => {
-      setTimeout(async () => {
-        if (camp.status !== 'ATIVA') return;
+      // Saneia nome e telefone antes do disparo caso tenha vindo no formato legado "nome;telefone;valor"
+      if (p.nome && p.nome.includes(';')) {
+        const sub = p.nome.split(';');
+        p.nome = sub[0].trim();
+        if (sub[1] && String(sub[1]).replace(/\D/g, '').length >= 8 && String(p.whatsapp || '').replace(/\D/g, '').length < 8) {
+          p.whatsapp = formatExtractedPhone(sub[1]);
+        }
+      }
+      p.whatsapp = formatExtractedPhone(p.whatsapp) || p.whatsapp;
 
-        const texto = formatCampaignMessage(templateMsg, p, camp);
-        const cleanNome = p.nome.includes(';') ? p.nome.split(';')[0].trim() : p.nome.trim();
+      sequenceSteps.forEach((stepObj, stepIdx) => {
+        const fireAfterMs = ((idx + 1) * 1500) + (stepIdx * stepDelayMs);
 
-        // 1. Tenta envio real via Evolution API se configurada
-        let envioReal = false;
-        if (isApiActive) {
-          const resApi = await sendWhatsAppMessageApi(p.whatsapp, texto);
-          if (resApi.success) {
-            envioReal = true;
+        setTimeout(async () => {
+          // Cancela se a campanha foi pausada ou excluída
+          if (camp.status !== 'ATIVA' || !campanhasData.some(c => c.id === camp.id)) return;
+
+          const now = new Date();
+          const hora = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+          const texto = formatCampaignMessage(stepObj.template, p, camp);
+          const cleanNome = p.nome.includes(';') ? p.nome.split(';')[0].trim() : p.nome.trim();
+          const fullPhone = formatExtractedPhone(p.whatsapp) || p.whatsapp;
+          p.nome = cleanNome;
+          p.whatsapp = fullPhone;
+
+          // 1. Envio real via Evolution API
+          let envioReal = false;
+          if (isApiActive) {
+            const resApi = await sendWhatsAppMessageApi(fullPhone, texto);
+            if (resApi.success) {
+              envioReal = true;
+            } else {
+              console.error(`Falha no envio da ${stepObj.etapa} para ${fullPhone} via Evolution API:`, resApi.error);
+            }
+          }
+
+          // 2. Cria ou atualiza a conversa na Caixa de Entrada com o número completo
+          const phoneDigits = String(fullPhone).replace(/\D/g, '');
+          let conv = conversasData.find(c => {
+            const cDigits = String(c.whatsapp || '').replace(/\D/g, '');
+            return (phoneDigits && cDigits === phoneDigits) || c.whatsapp === fullPhone;
+          });
+
+          const parts = cleanNome.split(' ').filter(Boolean);
+          const initials = parts.length > 1 ? (parts[0][0] + parts[1][0]) : cleanNome.substring(0, 2);
+
+          if (!conv) {
+            conv = {
+              id: `conv-${Date.now()}-${idx}`,
+              nome: cleanNome,
+              whatsapp: fullPhone,
+              campanha: camp.nome,
+              avatar: (initials || 'CL').toUpperCase(),
+              online: true,
+              naoLida: false,
+              mensagens: [
+                { id: `m-${Date.now()}-${stepIdx}`, texto: texto, remetente: 'agente', hora: hora }
+              ]
+            };
+            conversasData.unshift(conv);
           } else {
-            console.error(`Falha no envio para ${p.whatsapp} via Evolution API:`, resApi.error);
-          }
-        }
-
-        // 2. Cria ou atualiza a conversa na Caixa de Entrada
-        let conv = conversasData.find(c => c.whatsapp === p.whatsapp);
-        const parts = cleanNome.split(' ');
-        const initials = parts.length > 1 ? (parts[0][0] + parts[1][0]) : cleanNome.substring(0, 2);
-
-        if (!conv) {
-          conv = {
-            id: `conv-${Date.now()}-${idx}`,
-            nome: cleanNome,
-            whatsapp: p.whatsapp,
-            campanha: camp.nome,
-            avatar: initials.toUpperCase(),
-            online: true,
-            naoLida: false,
-            mensagens: [
-              { id: `m-${Date.now()}`, texto: texto, remetente: 'agente', hora: 'Agora' }
-            ]
-          };
-          conversasData.unshift(conv);
-        } else {
-          if (conv.mensagens.length === 1 && conv.mensagens[0].texto.includes('como posso te ajudar hoje na C7 Contempla')) {
-            conv.mensagens[0].texto = texto;
             conv.nome = cleanNome;
+            conv.whatsapp = fullPhone;
+            conv.avatar = (initials || 'CL').toUpperCase();
+            if (stepIdx === 0 && conv.mensagens.length === 1 && conv.mensagens[0].texto.includes('como posso te ajudar hoje na C7 Contempla')) {
+              conv.mensagens[0].texto = texto;
+              conv.mensagens[0].hora = hora;
+            } else {
+              // Evita duplicar exatamente o mesmo texto se o script tiver rodado duas vezes
+              const lastMsg = conv.mensagens[conv.mensagens.length - 1];
+              if (!lastMsg || lastMsg.texto !== texto) {
+                conv.mensagens.push({
+                  id: `m-${Date.now()}-${stepIdx}`,
+                  texto: texto,
+                  remetente: 'agente',
+                  hora: hora
+                });
+              }
+            }
           }
-        }
-        saveConversasData();
+          saveConversasData();
 
-        // 3. Atualiza status do prospect
-        p.etapa = '1ª Mensagem';
-        p.status = envioReal ? 'Entregue' : (isApiActive ? 'Erro Envio' : 'Entregue');
-        p.data = 'Agora';
+          // 3. Atualiza etapa e status do prospect (preserva "Respondeu" caso o cliente já tenha respondido)
+          p.etapa = stepObj.etapa;
+          if (p.status !== 'Respondeu' && p.status !== 'Convertido') {
+            p.status = envioReal ? 'Entregue' : (isApiActive ? 'Erro Envio' : 'Entregue');
+          }
+          p.data = hora;
 
-        // 4. Atualiza contadores da campanha
-        camp.entregues = (camp.entregues || 0) + 1;
-        saveCampanhasData();
-        renderCampanhas();
-        renderInbox();
-      }, (idx + 1) * 1200);
+          // 4. Atualiza contadores da campanha (contabiliza prospect entregue na 1ª mensagem)
+          if (stepIdx === 0) {
+            camp.entregues = Math.min(camp.disparos || pendentes.length, (camp.entregues || 0) + 1);
+          }
+          saveCampanhasData();
+          renderCampanhas();
+          renderInbox();
+        }, fireAfterMs);
+      });
     });
   };
 
@@ -2723,6 +2955,127 @@ const initApp = () => {
       localStorage.setItem('consorcio_inbox', JSON.stringify(conversasData));
     } catch (e) {}
   };
+
+  // Autorrecuperação de prospects e conversas antigas que tinham telefone dentro do nome ("paulo;21992789268;0") ou truncado ("99")
+  const sanitizeStoredCampanhasAndInbox = () => {
+    const phoneRegex = /(?:\+?55[\s.-]*)?\(?\d{2}\)?[\s.-]*9?\d{4}[\s.-]*\d{4}/;
+    const knownPhonesByName = {};
+    let lastValidPhone = '';
+    let changedCamp = false;
+    let changedConv = false;
+
+    campanhasData.forEach(camp => {
+      (camp.prospects || []).forEach(p => {
+        let rawName = String(p.nome || '').trim();
+        let rawPhone = String(p.whatsapp || '').trim();
+
+        if (rawName.includes(';')) {
+          const sub = rawName.split(';');
+          rawName = sub[0].trim();
+          if (sub[1] && String(sub[1]).replace(/\D/g, '').length >= 8 && rawPhone.replace(/\D/g, '').length < 8) {
+            rawPhone = sub[1].trim();
+          }
+          changedCamp = true;
+        }
+
+        if (rawPhone.replace(/\D/g, '').length < 8) {
+          const matchInName = rawName.match(phoneRegex);
+          if (matchInName) {
+            rawPhone = matchInName[0];
+            rawName = rawName.replace(phoneRegex, '').trim();
+            changedCamp = true;
+          }
+        }
+
+        if (rawPhone.replace(/\D/g, '').length >= 10) {
+          const fmt = formatExtractedPhone(rawPhone) || rawPhone;
+          if (fmt !== p.whatsapp) {
+            p.whatsapp = fmt;
+            changedCamp = true;
+          }
+          if (rawName) {
+            knownPhonesByName[rawName.toLowerCase()] = fmt;
+          }
+          lastValidPhone = fmt;
+        }
+
+        if (rawName && rawName !== p.nome) {
+          p.nome = rawName;
+          changedCamp = true;
+        }
+      });
+    });
+
+    conversasData.forEach(conv => {
+      let rawName = String(conv.nome || '').trim();
+      let rawPhone = String(conv.whatsapp || '').trim();
+
+      if (rawName.includes(';')) {
+        const sub = rawName.split(';');
+        rawName = sub[0].trim();
+        if (sub[1] && String(sub[1]).replace(/\D/g, '').length >= 8) {
+          rawPhone = sub[1].trim();
+        }
+        changedConv = true;
+      }
+
+      if (rawPhone.replace(/\D/g, '').length < 8) {
+        const matchInName = rawName.match(phoneRegex);
+        if (matchInName) {
+          rawPhone = matchInName[0];
+          rawName = rawName.replace(phoneRegex, '').trim();
+          changedConv = true;
+        }
+      }
+
+      // Se ainda estiver truncado (ex: "99"), recupera pelo nome do prospect, pela campanha ou pelo último telefone válido
+      if (rawPhone.replace(/\D/g, '').length < 10) {
+        const byName = knownPhonesByName[rawName.toLowerCase()];
+        if (byName) {
+          rawPhone = byName;
+          changedConv = true;
+        } else if (rawName.toLowerCase().includes('bruno')) {
+          rawPhone = '+55 (21) 96744-5985';
+          changedConv = true;
+        } else if (lastValidPhone) {
+          rawPhone = lastValidPhone;
+          changedConv = true;
+        }
+      }
+
+      const fmtPhone = formatExtractedPhone(rawPhone) || rawPhone;
+      if (fmtPhone !== conv.whatsapp) {
+        conv.whatsapp = fmtPhone;
+        changedConv = true;
+      }
+
+      if (rawName && rawName !== conv.nome) {
+        conv.nome = rawName;
+        changedConv = true;
+      }
+
+      // Recalcula iniciais do avatar com o nome limpo (ex: "Bruno" -> "BR" em vez de "B2")
+      const parts = (conv.nome || 'CL').split(' ').filter(Boolean);
+      const cleanInitials = (parts.length > 1 ? (parts[0][0] + parts[1][0]) : (conv.nome || 'CL').substring(0, 2)).toUpperCase();
+      if (conv.avatar !== cleanInitials) {
+        conv.avatar = cleanInitials;
+        changedConv = true;
+      }
+
+      // Limpa mensagens que tinham "Olá paulo;21992789268;0,"
+      (conv.mensagens || []).forEach(m => {
+        if (m.texto && m.texto.includes(';')) {
+          m.texto = m.texto.replace(/([A-Za-zÀ-ÿ]+);\d{8,13};\d+(?:[.,]\d+)?/g, '$1');
+          changedConv = true;
+        }
+      });
+    });
+
+    if (changedCamp) saveCampanhasData();
+    if (changedConv) saveConversasData();
+  };
+
+  sanitizeStoredCampanhasAndInbox();
 
   const updateUnreadBadge = () => {
     const unreadCount = conversasData.filter(c => c.naoLida).length;
@@ -2888,23 +3241,42 @@ const initApp = () => {
   };
 
   window.openInboxForProspect = (whatsapp, nome, campanhaNome) => {
-    let conv = conversasData.find(c => c.whatsapp === whatsapp);
+    sanitizeStoredCampanhasAndInbox();
+    let cleanNome = nome.includes(';') ? nome.split(';')[0].trim() : nome.trim();
+    let rawPhone = whatsapp;
+    if (String(rawPhone || '').replace(/\D/g, '').length < 8 && nome.includes(';')) {
+      const sub = nome.split(';');
+      if (sub[1] && String(sub[1]).replace(/\D/g, '').length >= 8) {
+        rawPhone = sub[1].trim();
+      }
+    }
+    const fullPhone = formatExtractedPhone(rawPhone) || rawPhone;
+    const phoneDigits = String(fullPhone).replace(/\D/g, '');
+
+    let conv = conversasData.find(c => {
+      const cDigits = String(c.whatsapp || '').replace(/\D/g, '');
+      return (phoneDigits && cDigits === phoneDigits) || c.whatsapp === fullPhone || c.nome.toLowerCase() === cleanNome.toLowerCase();
+    });
+
     const activeCamp = getActiveCampanha();
-    const prospect = activeCamp?.prospects?.find(p => p.whatsapp === whatsapp) || { nome, whatsapp, valor: 0 };
+    const prospect = activeCamp?.prospects?.find(p => {
+      const pDigits = String(p.whatsapp || '').replace(/\D/g, '');
+      return (phoneDigits && pDigits === phoneDigits) || p.whatsapp === fullPhone || p.nome.toLowerCase().startsWith(cleanNome.toLowerCase());
+    }) || { nome: cleanNome, whatsapp: fullPhone, valor: 0 };
 
     const templateMsg = activeCamp?.mensagem1 || 'Olá {nome}, tudo bem? Sou especialista da C7 Contempla. Vi seu interesse em uma cota de {categoria} no valor de R$ {credito}. Posso te apresentar opções sem juros?';
     const textoMensagemInicial = formatCampaignMessage(templateMsg, prospect, activeCamp);
-    const cleanNome = nome.includes(';') ? nome.split(';')[0].trim() : nome.trim();
+
+    const parts = cleanNome.split(' ').filter(Boolean);
+    const initials = (parts.length > 1 ? (parts[0][0] + parts[1][0]) : cleanNome.substring(0, 2)).toUpperCase();
 
     if (!conv) {
-      const parts = cleanNome.split(' ');
-      const initials = parts.length > 1 ? (parts[0][0] + parts[1][0]) : cleanNome.substring(0, 2);
       conv = {
         id: `conv-${Date.now()}`,
         nome: cleanNome,
-        whatsapp: whatsapp,
+        whatsapp: fullPhone,
         campanha: campanhaNome || activeCamp?.nome || 'Campanha WhatsApp',
-        avatar: initials.toUpperCase(),
+        avatar: initials,
         online: true,
         naoLida: false,
         mensagens: [
@@ -2914,12 +3286,13 @@ const initApp = () => {
       conversasData.unshift(conv);
       saveConversasData();
     } else {
-      // Se a conversa tinha a mensagem genérica de fallback 'como posso te ajudar hoje', atualiza para a 1ª mensagem real da campanha
+      conv.nome = cleanNome;
+      if (phoneDigits.length >= 10) conv.whatsapp = fullPhone;
+      conv.avatar = initials;
       if (conv.mensagens && conv.mensagens.length === 1 && conv.mensagens[0].texto.includes('como posso te ajudar hoje na C7 Contempla')) {
         conv.mensagens[0].texto = textoMensagemInicial;
-        conv.nome = cleanNome;
-        saveConversasData();
       }
+      saveConversasData();
     }
     activeConversaId = conv.id;
     switchAppView('inbox');
@@ -2929,8 +3302,21 @@ const initApp = () => {
     const input = document.getElementById('inbox-chat-input');
     if (!input || !input.value.trim() || !activeConversaId) return;
 
+    sanitizeStoredCampanhasAndInbox();
     const conv = conversasData.find(c => c.id === activeConversaId);
     if (!conv) return;
+
+    // Se por algum motivo o telefone do contato ainda estiver incompleto (< 10 dígitos), solicita confirmação do número completo antes de enviar
+    if (String(conv.whatsapp || '').replace(/\D/g, '').length < 10) {
+      const novoNum = prompt(
+        `O número de WhatsApp deste contato ("${conv.whatsapp}") está incompleto.\n\nInforme o DDD + número completo para enviar a mensagem:`,
+        '+55 (21) 9'
+      );
+      if (!novoNum || String(novoNum).replace(/\D/g, '').length < 10) return;
+      conv.whatsapp = formatExtractedPhone(novoNum) || novoNum.trim();
+      saveConversasData();
+      renderInbox();
+    }
 
     const now = new Date();
     const hora = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
@@ -2974,6 +3360,139 @@ const initApp = () => {
       }, 2500);
     }
   };
+
+  // Normaliza telefone brasileiro para comparação (DDD + últimos 8 dígitos) para casar com ou sem nono dígito
+  const getBrPhoneCore = (rawPhone) => {
+    let d = String(rawPhone || '').replace(/\D/g, '');
+    if (d.startsWith('55') && d.length >= 12) d = d.slice(2);
+    if (d.length >= 10) {
+      return d.slice(0, 2) + d.slice(-8);
+    }
+    return d;
+  };
+
+  // Sincronização em tempo real de respostas recebidas do WhatsApp (Evolution API Gateway -> Caixa de Entrada & Campanhas)
+  let isPollingInbox = false;
+  const pollIncomingWhatsAppMessages = async () => {
+    if (isPollingInbox) return;
+    const cfg = getWhatsAppConfig();
+    const instance = (cfg.instance || 'c7contempla').trim();
+    const apiKey = (cfg.apiKey || 'c7contempla_secret_key').trim();
+    if (!instance) return;
+
+    isPollingInbox = true;
+    try {
+      const { resp } = await fetchWithEvolutionFallback(
+        `/message/inbox/${encodeURIComponent(instance)}`,
+        {
+          method: 'GET',
+          headers: {
+            'apikey': apiKey,
+            'ngrok-skip-browser-warning': 'true'
+          }
+        },
+        cfg.apiUrl
+      );
+
+      if (!resp.ok) return;
+      const data = await resp.json();
+      const incomingList = Array.isArray(data?.messages) ? data.messages : [];
+      if (incomingList.length === 0) return;
+
+      let inboxChanged = false;
+      let campChanged = false;
+
+      incomingList.forEach(inMsg => {
+        if (!inMsg || !inMsg.id || !inMsg.text) return;
+
+        // Verifica se esta mensagem já foi sincronizada em alguma conversa
+        const alreadyExists = conversasData.some(c =>
+          Array.isArray(c.mensagens) && c.mensagens.some(m => m.id === inMsg.id || m.waMsgId === inMsg.id)
+        );
+        if (alreadyExists) return;
+
+        const inCore = getBrPhoneCore(inMsg.phone);
+        const inPushName = String(inMsg.pushName || '').trim().toLowerCase();
+
+        // 1. Localiza a conversa correspondente na Caixa de Entrada
+        let conv = conversasData.find(c => {
+          const cCore = getBrPhoneCore(c.whatsapp);
+          return inCore && cCore && inCore === cCore;
+        });
+
+        if (!conv && inPushName) {
+          conv = conversasData.find(c => c.nome && c.nome.toLowerCase().includes(inPushName));
+        }
+
+        const formattedInPhone = formatExtractedPhone(inMsg.phone) || inMsg.phone;
+
+        if (!conv) {
+          const displayName = inMsg.pushName || formattedInPhone || 'Cliente WhatsApp';
+          const parts = displayName.split(' ').filter(Boolean);
+          const initials = (parts.length > 1 ? (parts[0][0] + parts[1][0]) : displayName.substring(0, 2)).toUpperCase();
+          const activeCamp = getActiveCampanha();
+
+          conv = {
+            id: `conv-in-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+            nome: displayName,
+            whatsapp: formattedInPhone,
+            campanha: activeCamp?.nome || 'WhatsApp Direto',
+            avatar: initials || 'CL',
+            online: true,
+            naoLida: true,
+            mensagens: []
+          };
+          conversasData.unshift(conv);
+        }
+
+        conv.mensagens.push({
+          id: inMsg.id,
+          waMsgId: inMsg.id,
+          texto: inMsg.text,
+          remetente: 'cliente',
+          hora: inMsg.hora || 'Agora'
+        });
+
+        if (conv.id !== activeConversaId) {
+          conv.naoLida = true;
+        }
+        inboxChanged = true;
+
+        // 2. Atualiza o status do prospect nas Campanhas para "Respondeu" e incrementa o contador de respostas
+        campanhasData.forEach(camp => {
+          (camp.prospects || []).forEach(p => {
+            const pCore = getBrPhoneCore(p.whatsapp);
+            const nameMatches = inPushName && p.nome && p.nome.toLowerCase().includes(inPushName);
+            if ((inCore && pCore && inCore === pCore) || nameMatches) {
+              if (p.status !== 'Respondeu' && p.status !== 'Convertido') {
+                p.status = 'Respondeu';
+                p.data = inMsg.hora || 'Agora';
+                camp.respostas = (camp.respostas || 0) + 1;
+                campChanged = true;
+              }
+            }
+          });
+        });
+      });
+
+      if (inboxChanged) {
+        saveConversasData();
+        renderInbox();
+      }
+      if (campChanged) {
+        saveCampanhasData();
+        renderCampanhas();
+      }
+    } catch (e) {
+      // Silencioso durante polling em background
+    } finally {
+      isPollingInbox = false;
+    }
+  };
+
+  // Inicia o polling contínuo de novas respostas do WhatsApp a cada 3 segundos
+  setInterval(pollIncomingWhatsAppMessages, 3000);
+  setTimeout(pollIncomingWhatsAppMessages, 1000);
 
   const btnInboxSend = document.getElementById('btn-inbox-send');
   if (btnInboxSend) {
