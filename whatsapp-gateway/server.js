@@ -111,64 +111,79 @@ const silentLogger = {
   child: () => silentLogger
 };
 
+// Evita que timeouts internos assíncronos do Baileys (ex: uploadPreKeysToServerIfRequired) derrubem o processo Node
+process.on('unhandledRejection', (err) => {
+  console.warn('[Gateway] Aviso assíncrono ignorado:', err?.message || err);
+});
+process.on('uncaughtException', (err) => {
+  console.warn('[Gateway] Exceção capturada:', err?.message || err);
+});
+
+const instanceCreationLocks = {};
+
 async function getOrCreateInstance(instanceName) {
   if (instances[instanceName]) {
     return instances[instanceName];
   }
-
-  const { baileys, qrcode } = loadBaileys();
-  const { default: makeWASocket, DisconnectReason, useMultiFileAuthState, fetchLatestBaileysVersion } = baileys;
-
-  const authDir = path.join(__dirname, 'sessions', instanceName);
-  if (!fs.existsSync(authDir)) {
-    fs.mkdirSync(authDir, { recursive: true });
+  if (instanceCreationLocks[instanceName]) {
+    return instanceCreationLocks[instanceName];
   }
 
-  const { state, saveCreds } = await useMultiFileAuthState(authDir);
-  let version = [2, 3000, 1015901307];
-  try {
-    const v = await fetchLatestBaileysVersion();
-    if (v && v.version) version = v.version;
-  } catch (e) {}
+  const createPromise = (async () => {
+    const { baileys, qrcode } = loadBaileys();
+    const { default: makeWASocket, DisconnectReason, useMultiFileAuthState, fetchLatestBaileysVersion } = baileys;
 
-  // Arquivo local para persistir mensagens recebidas da instância
-  const inboxFile = path.join(__dirname, 'sessions', `inbox_${instanceName}.json`);
-  let savedIncoming = [];
-  try {
-    if (fs.existsSync(inboxFile)) {
-      savedIncoming = JSON.parse(fs.readFileSync(inboxFile, 'utf8'));
-      if (!Array.isArray(savedIncoming)) savedIncoming = [];
+    const authDir = path.join(__dirname, 'sessions', instanceName);
+    if (!fs.existsSync(authDir)) {
+      fs.mkdirSync(authDir, { recursive: true });
     }
-  } catch (e) {
-    savedIncoming = [];
-  }
 
-  const saveIncomingToDisk = (list) => {
+    const { state, saveCreds } = await useMultiFileAuthState(authDir);
+    let version = [2, 3000, 1015901307];
     try {
-      fs.writeFileSync(inboxFile, JSON.stringify(list.slice(-200), null, 2), 'utf8');
+      const v = await fetchLatestBaileysVersion();
+      if (v && v.version) version = v.version;
     } catch (e) {}
-  };
 
-  const instData = {
-    name: instanceName,
-    sock: null,
-    status: 'close',
-    qrBase64: null,
-    ownerNumber: null,
-    incomingMessages: savedIncoming,
-    apiSentMsgIds: new Set(),
-    sentMsgIdToPhone: {},
-    lidToPhone: {},
-    lastMessagedPhone: null
-  };
+    // Arquivo local para persistir mensagens recebidas da instância
+    const inboxFile = path.join(__dirname, 'sessions', `inbox_${instanceName}.json`);
+    let savedIncoming = [];
+    try {
+      if (fs.existsSync(inboxFile)) {
+        savedIncoming = JSON.parse(fs.readFileSync(inboxFile, 'utf8'));
+        if (!Array.isArray(savedIncoming)) savedIncoming = [];
+      }
+    } catch (e) {
+      savedIncoming = [];
+    }
 
-  const sock = makeWASocket({
-    version,
-    logger: silentLogger,
-    printQRInTerminal: true,
-    auth: state,
-    browser: ['ConsorcioOne', 'Chrome', '1.0.0']
-  });
+    const saveIncomingToDisk = (list) => {
+      try {
+        fs.writeFileSync(inboxFile, JSON.stringify(list.slice(-200), null, 2), 'utf8');
+      } catch (e) {}
+    };
+
+    const instData = {
+      name: instanceName,
+      sock: null,
+      status: 'close',
+      qrBase64: null,
+      ownerNumber: null,
+      incomingMessages: savedIncoming,
+      apiSentMsgIds: new Set(),
+      sentMsgIdToPhone: {},
+      lidToPhone: {},
+      lastMessagedPhone: null
+    };
+
+    instances[instanceName] = instData;
+
+    const sock = makeWASocket({
+      version,
+      logger: silentLogger,
+      auth: state,
+      browser: ['ConsorcioOne', 'Chrome', '1.0.0']
+    });
 
   sock.ev.on('creds.update', saveCreds);
 
@@ -370,9 +385,17 @@ async function getOrCreateInstance(instanceName) {
     }
   });
 
-  instData.sock = sock;
-  instances[instanceName] = instData;
-  return instData;
+    instData.sock = sock;
+    instances[instanceName] = instData;
+    return instData;
+  })();
+
+  instanceCreationLocks[instanceName] = createPromise;
+  try {
+    return await createPromise;
+  } finally {
+    delete instanceCreationLocks[instanceName];
+  }
 }
 
 // 1. Estado da Instância (Compatível com Evolution API)
