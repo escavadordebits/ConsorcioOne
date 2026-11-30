@@ -205,9 +205,9 @@ async function getOrCreateInstance(instanceName) {
     return m;
   };
 
-  // Escuta todas as mensagens recebidas pelo WhatsApp em tempo real
+  // Escuta todas as mensagens recebidas pelo WhatsApp em tempo real (apenas novas notificações 'notify')
   sock.ev.on('messages.upsert', async ({ messages, type }) => {
-    if (!Array.isArray(messages)) return;
+    if (type !== 'notify' || !Array.isArray(messages)) return;
 
     for (const msg of messages) {
       try {
@@ -577,3 +577,49 @@ app.get('/message/inbox/:instance', async (req, res) => {
     messages: messages
   });
 });
+
+// 6. Excluir / Limpar Mensagens Recebidas da Instância (evita que mensagens excluídas na UI voltem no polling)
+const handleDeleteInboxMessages = (req, res) => {
+  const { instance } = req.params;
+  const { messageIds, phone, pushName, clearAll } = req.body || {};
+  const inst = instances[instance];
+  const inboxFile = path.join(__dirname, 'sessions', `inbox_${instance}.json`);
+
+  const filterList = (list) => {
+    if (!Array.isArray(list)) return [];
+    if (clearAll) return [];
+    const idsSet = new Set(Array.isArray(messageIds) ? messageIds : []);
+    const cleanTargetPhone = String(phone || '').replace(/\D/g, '').slice(-8);
+    const cleanTargetName = String(pushName || '').trim().toLowerCase();
+
+    return list.filter(m => {
+      if (m.id && idsSet.has(m.id)) return false;
+      if (cleanTargetPhone && cleanTargetPhone.length >= 8) {
+        const mPhone = String(m.phone || '').replace(/\D/g, '').slice(-8);
+        if (mPhone && mPhone === cleanTargetPhone) return false;
+      }
+      if (cleanTargetName && m.pushName && String(m.pushName).trim().toLowerCase() === cleanTargetName) {
+        return false;
+      }
+      return true;
+    });
+  };
+
+  if (inst && Array.isArray(inst.incomingMessages)) {
+    inst.incomingMessages = filterList(inst.incomingMessages);
+    try {
+      fs.writeFileSync(inboxFile, JSON.stringify(inst.incomingMessages, null, 2), 'utf8');
+    } catch (e) {}
+  } else if (fs.existsSync(inboxFile)) {
+    try {
+      const current = JSON.parse(fs.readFileSync(inboxFile, 'utf8'));
+      const updated = filterList(current);
+      fs.writeFileSync(inboxFile, JSON.stringify(updated, null, 2), 'utf8');
+    } catch (e) {}
+  }
+
+  res.json({ status: 'SUCCESS' });
+};
+
+app.delete('/message/inbox/:instance', handleDeleteInboxMessages);
+app.post('/message/inbox/delete/:instance', handleDeleteInboxMessages);

@@ -1560,16 +1560,36 @@ const initApp = () => {
     });
 
     // 3. Remove da Caixa de Entrada todas as conversas e mensagens da campanha excluída
+    const removedMsgIds = [];
+    const removedPhones = [];
     const prevConvCount = conversasData.length;
     conversasData = conversasData.filter(conv => {
-      if (conv.campanha === deletedName) return false;
       const convPhone = String(conv.whatsapp || '').replace(/\D/g, '');
-      if (convPhone && deletedPhones.has(convPhone) && !remainingPhones.has(convPhone)) {
+      const shouldDelete =
+        conv.campanha === deletedName ||
+        (convPhone && deletedPhones.has(convPhone) && !remainingPhones.has(convPhone));
+      if (shouldDelete) {
+        if (conv.whatsapp) removedPhones.push(conv.whatsapp);
+        (conv.mensagens || []).forEach(m => {
+          if (m.id) removedMsgIds.push(m.id);
+          if (m.waMsgId) removedMsgIds.push(m.waMsgId);
+        });
         return false;
       }
       return true;
     });
     const removedConvCount = prevConvCount - conversasData.length;
+
+    // Registra IDs excluídos localmente e limpa no gateway para nunca voltarem no polling
+    if (typeof addDeletedWaIds === 'function') {
+      addDeletedWaIds(removedMsgIds);
+    }
+    if (typeof deleteGatewayInboxMessages === 'function') {
+      removedPhones.forEach(ph => deleteGatewayInboxMessages({ messageIds: removedMsgIds, phone: ph }));
+      if (removedPhones.length === 0 && removedMsgIds.length > 0) {
+        deleteGatewayInboxMessages({ messageIds: removedMsgIds });
+      }
+    }
 
     if (activeConversaId && !conversasData.some(c => c.id === activeConversaId)) {
       activeConversaId = conversasData.length > 0 ? conversasData[0].id : null;
@@ -2714,7 +2734,7 @@ const initApp = () => {
     return msg;
   };
 
-  // Disparo automático e sincronização da régua completa de mensagens da campanha (1ª, 2ª e 3ª Mensagem com Evolution API)
+  // Disparo automático da 1ª Mensagem (Imediata) da campanha (2ª e 3ª ficam reservadas para follow-up 24h/48h)
   const triggerCampaignDispatch = async (camp) => {
     if (!camp || camp.status !== 'ATIVA' || !camp.prospects || camp.prospects.length === 0) return;
 
@@ -2731,24 +2751,7 @@ const initApp = () => {
       }, 500);
     }
 
-    // Monta as etapas configuradas na régua da campanha (1ª, 2ª e 3ª mensagem)
-    const sequenceSteps = [
-      {
-        etapa: '1ª Mensagem',
-        template: (camp.mensagem1 || 'Olá {nome}, tudo bem? Sou especialista da C7 Contempla. Vi seu interesse em uma cota de {categoria} no valor de R$ {credito}. Posso te apresentar opções sem juros?').trim()
-      },
-      {
-        etapa: '2ª Mensagem',
-        template: (camp.mensagem2 || '').trim()
-      },
-      {
-        etapa: '3ª Mensagem',
-        template: (camp.mensagem3 || '').trim()
-      }
-    ].filter(s => s.template.length > 0);
-
-    // Intervalo entre cada etapa da régua (8 segundos para visualização fluida e entrega sequencial segura)
-    const stepDelayMs = 8000;
+    const templateMsg1 = (camp.mensagem1 || 'Olá {nome}, tudo bem? Sou especialista da C7 Contempla. Vi seu interesse em uma cota de {categoria} no valor de R$ {credito}. Posso te apresentar opções sem juros?').trim();
 
     pendentes.forEach((p, idx) => {
       // Saneia nome e telefone antes do disparo caso tenha vindo no formato legado "nome;telefone;valor"
@@ -2761,94 +2764,88 @@ const initApp = () => {
       }
       p.whatsapp = formatExtractedPhone(p.whatsapp) || p.whatsapp;
 
-      sequenceSteps.forEach((stepObj, stepIdx) => {
-        const fireAfterMs = ((idx + 1) * 1500) + (stepIdx * stepDelayMs);
+      setTimeout(async () => {
+        // Cancela se a campanha foi pausada ou excluída
+        if (camp.status !== 'ATIVA' || !campanhasData.some(c => c.id === camp.id)) return;
 
-        setTimeout(async () => {
-          // Cancela se a campanha foi pausada ou excluída
-          if (camp.status !== 'ATIVA' || !campanhasData.some(c => c.id === camp.id)) return;
+        const now = new Date();
+        const hora = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        const texto = formatCampaignMessage(templateMsg1, p, camp);
+        const cleanNome = p.nome.includes(';') ? p.nome.split(';')[0].trim() : p.nome.trim();
+        const fullPhone = formatExtractedPhone(p.whatsapp) || p.whatsapp;
+        p.nome = cleanNome;
+        p.whatsapp = fullPhone;
 
-          const now = new Date();
-          const hora = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-          const texto = formatCampaignMessage(stepObj.template, p, camp);
-          const cleanNome = p.nome.includes(';') ? p.nome.split(';')[0].trim() : p.nome.trim();
-          const fullPhone = formatExtractedPhone(p.whatsapp) || p.whatsapp;
-          p.nome = cleanNome;
-          p.whatsapp = fullPhone;
-
-          // 1. Envio real via Evolution API
-          let envioReal = false;
-          if (isApiActive) {
-            const resApi = await sendWhatsAppMessageApi(fullPhone, texto);
-            if (resApi.success) {
-              envioReal = true;
-            } else {
-              console.error(`Falha no envio da ${stepObj.etapa} para ${fullPhone} via Evolution API:`, resApi.error);
-            }
-          }
-
-          // 2. Cria ou atualiza a conversa na Caixa de Entrada com o número completo
-          const phoneDigits = String(fullPhone).replace(/\D/g, '');
-          let conv = conversasData.find(c => {
-            const cDigits = String(c.whatsapp || '').replace(/\D/g, '');
-            return (phoneDigits && cDigits === phoneDigits) || c.whatsapp === fullPhone;
-          });
-
-          const parts = cleanNome.split(' ').filter(Boolean);
-          const initials = parts.length > 1 ? (parts[0][0] + parts[1][0]) : cleanNome.substring(0, 2);
-
-          if (!conv) {
-            conv = {
-              id: `conv-${Date.now()}-${idx}`,
-              nome: cleanNome,
-              whatsapp: fullPhone,
-              campanha: camp.nome,
-              avatar: (initials || 'CL').toUpperCase(),
-              online: true,
-              naoLida: false,
-              mensagens: [
-                { id: `m-${Date.now()}-${stepIdx}`, texto: texto, remetente: 'agente', hora: hora }
-              ]
-            };
-            conversasData.unshift(conv);
+        // 1. Envio real apenas da 1ª Mensagem (Imediata) via Evolution API
+        let envioReal = false;
+        if (isApiActive) {
+          const resApi = await sendWhatsAppMessageApi(fullPhone, texto);
+          if (resApi.success) {
+            envioReal = true;
           } else {
-            conv.nome = cleanNome;
-            conv.whatsapp = fullPhone;
-            conv.avatar = (initials || 'CL').toUpperCase();
-            if (stepIdx === 0 && conv.mensagens.length === 1 && conv.mensagens[0].texto.includes('como posso te ajudar hoje na C7 Contempla')) {
-              conv.mensagens[0].texto = texto;
-              conv.mensagens[0].hora = hora;
-            } else {
-              // Evita duplicar exatamente o mesmo texto se o script tiver rodado duas vezes
-              const lastMsg = conv.mensagens[conv.mensagens.length - 1];
-              if (!lastMsg || lastMsg.texto !== texto) {
-                conv.mensagens.push({
-                  id: `m-${Date.now()}-${stepIdx}`,
-                  texto: texto,
-                  remetente: 'agente',
-                  hora: hora
-                });
-              }
+            console.error(`Falha no envio da 1ª Mensagem para ${fullPhone} via Evolution API:`, resApi.error);
+          }
+        }
+
+        // 2. Cria ou atualiza a conversa na Caixa de Entrada com o número completo
+        const phoneDigits = String(fullPhone).replace(/\D/g, '');
+        let conv = conversasData.find(c => {
+          const cDigits = String(c.whatsapp || '').replace(/\D/g, '');
+          return (phoneDigits && cDigits === phoneDigits) || c.whatsapp === fullPhone;
+        });
+
+        const parts = cleanNome.split(' ').filter(Boolean);
+        const initials = parts.length > 1 ? (parts[0][0] + parts[1][0]) : cleanNome.substring(0, 2);
+
+        if (!conv) {
+          conv = {
+            id: `conv-${Date.now()}-${idx}`,
+            nome: cleanNome,
+            whatsapp: fullPhone,
+            campanha: camp.nome,
+            avatar: (initials || 'CL').toUpperCase(),
+            online: true,
+            naoLida: false,
+            mensagens: [
+              { id: `m-${Date.now()}-0`, texto: texto, remetente: 'agente', hora: hora }
+            ]
+          };
+          conversasData.unshift(conv);
+        } else {
+          conv.nome = cleanNome;
+          conv.whatsapp = fullPhone;
+          conv.campanha = camp.nome;
+          conv.avatar = (initials || 'CL').toUpperCase();
+          if (conv.mensagens.length === 1 && conv.mensagens[0].texto.includes('como posso te ajudar hoje na C7 Contempla')) {
+            conv.mensagens[0].texto = texto;
+            conv.mensagens[0].hora = hora;
+          } else {
+            const lastMsg = conv.mensagens[conv.mensagens.length - 1];
+            if (!lastMsg || lastMsg.texto !== texto) {
+              conv.mensagens.push({
+                id: `m-${Date.now()}-0`,
+                texto: texto,
+                remetente: 'agente',
+                hora: hora
+              });
             }
           }
-          saveConversasData();
+        }
+        saveConversasData();
 
-          // 3. Atualiza etapa e status do prospect (preserva "Respondeu" caso o cliente já tenha respondido)
-          p.etapa = stepObj.etapa;
-          if (p.status !== 'Respondeu' && p.status !== 'Convertido') {
-            p.status = envioReal ? 'Entregue' : (isApiActive ? 'Erro Envio' : 'Entregue');
-          }
-          p.data = hora;
+        // 3. Atualiza etapa e status do prospect
+        p.etapa = '1ª Mensagem';
+        if (p.status !== 'Respondeu' && p.status !== 'Convertido') {
+          p.status = envioReal ? 'Entregue' : (isApiActive ? 'Erro Envio' : 'Entregue');
+        }
+        p.data = hora;
 
-          // 4. Atualiza contadores da campanha (contabiliza prospect entregue na 1ª mensagem)
-          if (stepIdx === 0) {
-            camp.entregues = Math.min(camp.disparos || pendentes.length, (camp.entregues || 0) + 1);
-          }
-          saveCampanhasData();
-          renderCampanhas();
-          renderInbox();
-        }, fireAfterMs);
-      });
+        // 4. Atualiza contadores da campanha
+        camp.entregues = Math.min(camp.disparos || pendentes.length, (camp.entregues || 0) + 1);
+        saveCampanhasData();
+        renderCampanhas();
+        renderInbox();
+      }, (idx + 1) * 1500);
     });
   };
 
@@ -2953,6 +2950,47 @@ const initApp = () => {
   const saveConversasData = () => {
     try {
       localStorage.setItem('consorcio_inbox', JSON.stringify(conversasData));
+    } catch (e) {}
+  };
+
+  // Controle persistente de IDs de mensagens já processadas ou excluídas para nunca voltarem no polling
+  const getDeletedWaIds = () => {
+    try {
+      const raw = localStorage.getItem('consorcio_deleted_wa_ids');
+      return new Set(raw ? JSON.parse(raw) : []);
+    } catch (e) {
+      return new Set();
+    }
+  };
+
+  const addDeletedWaIds = (ids = []) => {
+    try {
+      const set = getDeletedWaIds();
+      ids.filter(Boolean).forEach(id => set.add(String(id)));
+      const arr = Array.from(set).slice(-1500);
+      localStorage.setItem('consorcio_deleted_wa_ids', JSON.stringify(arr));
+    } catch (e) {}
+  };
+
+  const deleteGatewayInboxMessages = async (payload = {}) => {
+    try {
+      const cfg = getWhatsAppConfig();
+      const instance = (cfg.instance || 'c7contempla').trim();
+      const apiKey = (cfg.apiKey || 'c7contempla_secret_key').trim();
+      if (!instance) return;
+      await fetchWithEvolutionFallback(
+        `/message/inbox/delete/${encodeURIComponent(instance)}`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': apiKey,
+            'ngrok-skip-browser-warning': 'true'
+          },
+          body: JSON.stringify(payload)
+        },
+        cfg.apiUrl
+      );
     } catch (e) {}
   };
 
@@ -3070,6 +3108,42 @@ const initApp = () => {
         }
       });
     });
+
+    // Remove conversas pessoais de histórico ("WhatsApp Direto" ou IDs @lid de 14+ dígitos) que não pertencem a nenhuma campanha ativa
+    const campaignNames = new Set(campanhasData.map(c => c.nome));
+    const campaignPhones = new Set();
+    campanhasData.forEach(c => {
+      (c.prospects || []).forEach(p => {
+        const d = String(p.whatsapp || '').replace(/\D/g, '').slice(-8);
+        if (d.length === 8) campaignPhones.add(d);
+      });
+    });
+
+    const beforeLen = conversasData.length;
+    const purgedIds = [];
+    conversasData = conversasData.filter(conv => {
+      const convDigits = String(conv.whatsapp || '').replace(/\D/g, '');
+      const convLast8 = convDigits.slice(-8);
+      const isUnlinkedDirect =
+        conv.campanha === 'WhatsApp Direto' &&
+        !campaignNames.has('WhatsApp Direto') &&
+        (!convLast8 || !campaignPhones.has(convLast8));
+      const isRawLidNumber = convDigits.length >= 14 && !String(conv.whatsapp || '').includes('(');
+
+      if (isUnlinkedDirect || isRawLidNumber) {
+        (conv.mensagens || []).forEach(m => {
+          if (m.id) purgedIds.push(m.id);
+          if (m.waMsgId) purgedIds.push(m.waMsgId);
+        });
+        return false;
+      }
+      return true;
+    });
+
+    if (conversasData.length !== beforeLen) {
+      changedConv = true;
+      if (purgedIds.length > 0) addDeletedWaIds(purgedIds);
+    }
 
     if (changedCamp) saveCampanhasData();
     if (changedConv) saveConversasData();
@@ -3233,6 +3307,18 @@ const initApp = () => {
       `Deseja excluir a conversa com "${conv.nome}" (${conv.whatsapp}) e todo o seu histórico de mensagens?`
     );
     if (!confirmou) return;
+
+    const msgIds = [];
+    (conv.mensagens || []).forEach(m => {
+      if (m.id) msgIds.push(m.id);
+      if (m.waMsgId) msgIds.push(m.waMsgId);
+    });
+    addDeletedWaIds(msgIds);
+    deleteGatewayInboxMessages({
+      messageIds: msgIds,
+      phone: conv.whatsapp,
+      pushName: conv.nome
+    });
 
     conversasData = conversasData.filter(c => c.id !== activeConversaId);
     activeConversaId = conversasData.length > 0 ? conversasData[0].id : null;
@@ -3401,42 +3487,70 @@ const initApp = () => {
 
       let inboxChanged = false;
       let campChanged = false;
+      const deletedSet = getDeletedWaIds();
+      const newlyProcessedIds = [];
 
       incomingList.forEach(inMsg => {
         if (!inMsg || !inMsg.id || !inMsg.text) return;
 
-        // Verifica se esta mensagem já foi sincronizada em alguma conversa
+        // Ignora mensagens já processadas ou excluídas pelo usuário
+        if (deletedSet.has(String(inMsg.id))) return;
+
+        // Verifica se esta mensagem já existe em alguma conversa
         const alreadyExists = conversasData.some(c =>
           Array.isArray(c.mensagens) && c.mensagens.some(m => m.id === inMsg.id || m.waMsgId === inMsg.id)
         );
-        if (alreadyExists) return;
+        if (alreadyExists) {
+          newlyProcessedIds.push(inMsg.id);
+          return;
+        }
 
         const inCore = getBrPhoneCore(inMsg.phone);
         const inPushName = String(inMsg.pushName || '').trim().toLowerCase();
 
-        // 1. Localiza a conversa correspondente na Caixa de Entrada
+        // 1. Verifica se o remetente pertence a uma conversa existente ou a um prospect de alguma campanha
         let conv = conversasData.find(c => {
           const cCore = getBrPhoneCore(c.whatsapp);
           return inCore && cCore && inCore === cCore;
         });
 
         if (!conv && inPushName) {
-          conv = conversasData.find(c => c.nome && c.nome.toLowerCase().includes(inPushName));
+          conv = conversasData.find(c => c.nome && c.nome.toLowerCase() === inPushName);
         }
 
-        const formattedInPhone = formatExtractedPhone(inMsg.phone) || inMsg.phone;
+        let matchedCampaign = null;
+        let matchedProspect = null;
+        campanhasData.forEach(camp => {
+          (camp.prospects || []).forEach(p => {
+            const pCore = getBrPhoneCore(p.whatsapp);
+            const nameMatches = inPushName && p.nome && p.nome.toLowerCase() === inPushName;
+            if ((inCore && pCore && inCore === pCore) || nameMatches) {
+              if (!matchedProspect) {
+                matchedProspect = p;
+                matchedCampaign = camp;
+              }
+            }
+          });
+        });
 
-        if (!conv) {
-          const displayName = inMsg.pushName || formattedInPhone || 'Cliente WhatsApp';
+        // Ignora conversas particulares do aparelho que não fazem parte de nenhuma campanha ou conversa da plataforma
+        if (!conv && !matchedProspect) {
+          newlyProcessedIds.push(inMsg.id);
+          return;
+        }
+
+        const formattedInPhone = matchedProspect?.whatsapp || formatExtractedPhone(inMsg.phone) || inMsg.phone;
+
+        if (!conv && matchedProspect) {
+          const displayName = matchedProspect.nome || inMsg.pushName || formattedInPhone;
           const parts = displayName.split(' ').filter(Boolean);
           const initials = (parts.length > 1 ? (parts[0][0] + parts[1][0]) : displayName.substring(0, 2)).toUpperCase();
-          const activeCamp = getActiveCampanha();
 
           conv = {
             id: `conv-in-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
             nome: displayName,
             whatsapp: formattedInPhone,
-            campanha: activeCamp?.nome || 'WhatsApp Direto',
+            campanha: matchedCampaign?.nome || 'Campanha WhatsApp',
             avatar: initials || 'CL',
             online: true,
             naoLida: true,
@@ -3452,6 +3566,7 @@ const initApp = () => {
           remetente: 'cliente',
           hora: inMsg.hora || 'Agora'
         });
+        newlyProcessedIds.push(inMsg.id);
 
         if (conv.id !== activeConversaId) {
           conv.naoLida = true;
@@ -3462,7 +3577,7 @@ const initApp = () => {
         campanhasData.forEach(camp => {
           (camp.prospects || []).forEach(p => {
             const pCore = getBrPhoneCore(p.whatsapp);
-            const nameMatches = inPushName && p.nome && p.nome.toLowerCase().includes(inPushName);
+            const nameMatches = inPushName && p.nome && p.nome.toLowerCase() === inPushName;
             if ((inCore && pCore && inCore === pCore) || nameMatches) {
               if (p.status !== 'Respondeu' && p.status !== 'Convertido') {
                 p.status = 'Respondeu';
@@ -3474,6 +3589,10 @@ const initApp = () => {
           });
         });
       });
+
+      if (newlyProcessedIds.length > 0) {
+        addDeletedWaIds(newlyProcessedIds);
+      }
 
       if (inboxChanged) {
         saveConversasData();
