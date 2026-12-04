@@ -7,6 +7,7 @@ const fs = require('fs');
 const app = express();
 const PORT = process.env.PORT || 8080;
 const API_KEY = process.env.API_KEY || 'c7contempla_secret_key';
+const SESSIONS_BASE_DIR = process.env.SESSIONS_DIR || path.join(__dirname, 'sessions');
 
 // Suporte completo a CORS e Chrome Private Network Access (permite chamadas de HTTPS/Netlify para localhost:8080 e ngrok)
 app.use((req, res, next) => {
@@ -51,6 +52,16 @@ function getActiveNgrokUrl() {
     req.on('timeout', () => { req.destroy(); resolve(null); });
   });
 }
+
+// Endpoint raiz / healthcheck para Railway, Render e monitoramento
+app.get('/', (req, res) => {
+  res.json({
+    status: 'ok',
+    service: 'C7 Contempla WhatsApp Gateway (Evolution API)',
+    port: PORT,
+    timestamp: new Date().toISOString()
+  });
+});
 
 // Endpoint de saúde / ping imediato + descoberta automática da URL atual do ngrok
 app.get('/ping', async (req, res) => {
@@ -133,7 +144,7 @@ async function getOrCreateInstance(instanceName) {
     const { baileys, qrcode } = loadBaileys();
     const { default: makeWASocket, DisconnectReason, useMultiFileAuthState, fetchLatestBaileysVersion } = baileys;
 
-    const authDir = path.join(__dirname, 'sessions', instanceName);
+    const authDir = path.join(SESSIONS_BASE_DIR, instanceName);
     if (!fs.existsSync(authDir)) {
       fs.mkdirSync(authDir, { recursive: true });
     }
@@ -146,7 +157,7 @@ async function getOrCreateInstance(instanceName) {
     } catch (e) {}
 
     // Arquivo local para persistir mensagens recebidas da instância
-    const inboxFile = path.join(__dirname, 'sessions', `inbox_${instanceName}.json`);
+    const inboxFile = path.join(SESSIONS_BASE_DIR, `inbox_${instanceName}.json`);
     let savedIncoming = [];
     try {
       if (fs.existsSync(inboxFile)) {
@@ -468,7 +479,7 @@ app.get('/instance/connect/:instance', async (req, res) => {
 // 3. Desconectar / Desvincular Aparelho (Compatível com Evolution API)
 const handleInstanceLogout = async (req, res) => {
   const { instance } = req.params;
-  const authDir = path.join(__dirname, 'sessions', instance);
+  const authDir = path.join(SESSIONS_BASE_DIR, instance);
   const inst = instances[instance];
 
   try {
@@ -584,7 +595,7 @@ app.get('/message/inbox/:instance', async (req, res) => {
 
   // Se a sessão já existir em disco mas ainda não tiver sido instanciada em memória, inicializa
   if (!inst) {
-    const authDir = path.join(__dirname, 'sessions', instance);
+    const authDir = path.join(SESSIONS_BASE_DIR, instance);
     if (fs.existsSync(authDir)) {
       try {
         inst = await getOrCreateInstance(instance);
@@ -606,7 +617,7 @@ const handleDeleteInboxMessages = (req, res) => {
   const { instance } = req.params;
   const { messageIds, phone, pushName, clearAll } = req.body || {};
   const inst = instances[instance];
-  const inboxFile = path.join(__dirname, 'sessions', `inbox_${instance}.json`);
+  const inboxFile = path.join(SESSIONS_BASE_DIR, `inbox_${instance}.json`);
 
   const filterList = (list) => {
     if (!Array.isArray(list)) return [];

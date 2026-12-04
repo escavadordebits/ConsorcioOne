@@ -1919,8 +1919,8 @@ const initApp = () => {
       return;
     }
 
-    if (apiUrl.includes('netlify.app')) {
-      alert('Atenção: A URL informada (' + apiUrl + ') é o endereço do próprio site no Netlify, e não do servidor da Evolution API.\n\nInforme a URL do servidor de WhatsApp (ex: a URL HTTPS do ngrok fornecida ou http://localhost:8080 se rodando local).');
+    if (apiUrl.includes('netlify.app') && !apiUrl.includes('/evolutionapi')) {
+      alert('Atenção: A URL informada (' + apiUrl + ') é o endereço do próprio site no Netlify, e não do servidor da Evolution API.\n\nInforme a URL do servidor no Railway (ou https://c7contemplahomolog.netlify.app/evolutionapi se o proxy estiver configurado).');
       if (inputUrl) inputUrl.focus();
       return;
     }
