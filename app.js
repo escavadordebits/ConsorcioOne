@@ -1688,23 +1688,40 @@ const initApp = () => {
 
   // --- INTEGRAÇÃO REAL COM A EVOLUTION API (WHATSAPP BUSINESS) ---
   const DEFAULT_LOCAL_GATEWAY = 'http://localhost:8080';
-  const KNOWN_NGROK_FALLBACK = 'https://3407-2804-14d-5c82-8d02-f0bc-523-c996-41cb.ngrok-free.app';
+  const PRODUCTION_RAILWAY_GATEWAY = 'https://consorcioone-production.up.railway.app';
+
+  const getDefaultGatewayUrl = () => {
+    const isLocalHost = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+    if (isLocalHost) return DEFAULT_LOCAL_GATEWAY;
+    if (window.location.hostname.includes('netlify.app') || window.location.hostname.includes('vercel.app')) {
+      return `${window.location.origin}/evolutionapi`;
+    }
+    return PRODUCTION_RAILWAY_GATEWAY;
+  };
 
   const getWhatsAppConfig = () => {
+    const isLocalHost = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+    const defaultUrl = getDefaultGatewayUrl();
     try {
       const saved = localStorage.getItem('consorcio_evolution_config');
       if (saved) {
         const parsed = JSON.parse(saved);
-        // Se estiver rodando localmente (localhost/127.0.0.1) e a URL salva for um túnel ngrok antigo expirado, usa localhost:8080
-        const isLocalHost = ['localhost', '127.0.0.1'].includes(window.location.hostname);
-        if (isLocalHost && parsed.apiUrl && parsed.apiUrl.includes('5f57-186-205-10-96.ngrok-free.app')) {
-          parsed.apiUrl = DEFAULT_LOCAL_GATEWAY;
+        // Migra automaticamente URLs antigas do ngrok expiradas ou localhost em ambiente HTTPS para o servidor fixo no Railway/Proxy
+        if (parsed.apiUrl) {
+          const isOldNgrok = parsed.apiUrl.includes('ngrok-free.app') || parsed.apiUrl.includes('ngrok.io');
+          const isLocalOnHttps = !isLocalHost && parsed.apiUrl.includes('localhost:8080');
+          if (isOldNgrok || isLocalOnHttps) {
+            parsed.apiUrl = defaultUrl;
+            localStorage.setItem('consorcio_evolution_config', JSON.stringify(parsed));
+          }
+        } else {
+          parsed.apiUrl = defaultUrl;
         }
         return parsed;
       }
     } catch (e) {}
     return {
-      apiUrl: ['localhost', '127.0.0.1'].includes(window.location.hostname) ? DEFAULT_LOCAL_GATEWAY : KNOWN_NGROK_FALLBACK,
+      apiUrl: defaultUrl,
       instance: 'c7contempla',
       apiKey: 'c7contempla_secret_key',
       connected: false,
@@ -1718,31 +1735,24 @@ const initApp = () => {
     } catch (e) {}
   };
 
-  // Tenta requisitar na URL configurada e, se falhar (ex: URL antiga do ngrok expirada), descobre automaticamente o gateway local ou novo túnel ngrok
+  // Tenta requisitar na URL configurada e, se falhar, faz fallback automático entre /evolutionapi, Railway fixo e localhost:8080
   const fetchWithEvolutionFallback = async (endpointPath, fetchOptions = {}, preferredBaseUrl = '') => {
     const cfg = getWhatsAppConfig();
-    const initialBase = (preferredBaseUrl || cfg.apiUrl || DEFAULT_LOCAL_GATEWAY).trim().replace(/\/$/, '');
+    const defaultUrl = getDefaultGatewayUrl();
+    const initialBase = (preferredBaseUrl || cfg.apiUrl || defaultUrl).trim().replace(/\/$/, '');
     const candidates = [initialBase];
 
-    // Tenta descobrir o túnel ativo direto do gateway local na porta 8080
     const discoverCandidates = async () => {
-      try {
-        const infoResp = await fetch(`${DEFAULT_LOCAL_GATEWAY}/tunnel-info`, {
-          method: 'GET',
-          headers: { 'ngrok-skip-browser-warning': 'true' }
-        });
-        if (infoResp.ok) {
-          const info = await infoResp.json();
-          if (info.publicUrl && !candidates.includes(info.publicUrl)) {
-            candidates.push(info.publicUrl.replace(/\/$/, ''));
-          }
-          if (info.localUrl && !candidates.includes(info.localUrl)) {
-            candidates.push(info.localUrl.replace(/\/$/, ''));
-          }
-        }
-      } catch (e) {}
-      if (!candidates.includes(KNOWN_NGROK_FALLBACK)) candidates.push(KNOWN_NGROK_FALLBACK);
-      if (!candidates.includes(DEFAULT_LOCAL_GATEWAY)) candidates.push(DEFAULT_LOCAL_GATEWAY);
+      const proxyUrl = `${window.location.origin}/evolutionapi`;
+      if (!['localhost', '127.0.0.1'].includes(window.location.hostname) && !candidates.includes(proxyUrl)) {
+        candidates.push(proxyUrl);
+      }
+      if (!candidates.includes(PRODUCTION_RAILWAY_GATEWAY)) {
+        candidates.push(PRODUCTION_RAILWAY_GATEWAY);
+      }
+      if (['localhost', '127.0.0.1'].includes(window.location.hostname) && !candidates.includes(DEFAULT_LOCAL_GATEWAY)) {
+        candidates.push(DEFAULT_LOCAL_GATEWAY);
+      }
     };
 
     let lastError = null;
@@ -1750,8 +1760,7 @@ const initApp = () => {
       const baseUrl = candidates[i];
       try {
         const resp = await fetch(`${baseUrl}${endpointPath}`, fetchOptions);
-        // Se um túnel ngrok expirou, o ngrok retorna 404 com erro ERR_NGROK_3200
-        if (resp.status === 404 && baseUrl.includes('ngrok')) {
+        if ((resp.status === 404 || resp.status === 502) && (baseUrl.includes('ngrok') || baseUrl.includes('/evolutionapi'))) {
           if (i === 0) await discoverCandidates();
           continue;
         }
@@ -1768,7 +1777,7 @@ const initApp = () => {
         }
       }
     }
-    throw lastError || new Error('Não foi possível conectar ao servidor Evolution API (localhost:8080 / ngrok).');
+    throw lastError || new Error('Não foi possível conectar ao servidor Evolution API no Railway.');
   };
 
   const updateWhatsAppStatusUI = (status, number = '') => {

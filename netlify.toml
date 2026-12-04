@@ -13,6 +13,12 @@
   force = true
 
 [[redirects]]
+  from = "/evolutionapi/*"
+  to = "https://consorcioone-production.up.railway.app/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
   from = "/app"
   to = "/app.html"
   status = 200
