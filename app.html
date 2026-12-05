@@ -7,7 +7,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <title>Portal e Simulador | C7 Contempla V 1.1.2</title>
+  <title>Portal e Simulador | C7 Contempla V 1.1.3</title>
   <meta name="description"
     content="Centralize e automatize a jornada de venda e atendimento de consórcios multimarcas com Inteligência Artificial.">
   <meta name="robots" content="noindex, nofollow">
@@ -227,7 +227,7 @@
             <button id="toggle-crm" class="dashboard-toggle-btn">CRM</button>
           </div>
 
-          <span class="badge-version" title="Versão da Aplicação">V 1.1.2</span>
+          <span class="badge-version" title="Versão da Aplicação">V 1.1.3</span>
           <span id="user-role-badge" style="display:none;">ADM</span>
           <span id="user-display-name" style="display:none;">Usuário</span>
           <span id="user-email-display" style="display:none;"></span>
@@ -362,6 +362,17 @@
               <span style="width:7px; height:7px; border-radius:50%; background:#10b981;"></span>
               <span id="text-campanha-status">Campanha Ativa</span>
             </span>
+
+            <button type="button" class="btn btn-secondary" id="btn-edit-campanha-msgs"
+              onclick="openEditarCampanhaMsgsModal()"
+              title="Editar as 3 mensagens e os intervalos de envio desta campanha"
+              style="display:inline-flex; align-items:center; gap:0.4rem; font-size:0.85rem; color:#38bdf8; border-color:rgba(56, 189, 248, 0.35); background:rgba(56, 189, 248, 0.08);">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+              </svg>
+              <span>Editar Mensagens</span>
+            </button>
 
             <button type="button" class="btn btn-secondary" id="btn-toggle-campanha-pause"
               style="display:inline-flex; align-items:center; gap:0.4rem; font-size:0.85rem;">
@@ -1848,7 +1859,14 @@
                     <span style="width:7px; height:7px; border-radius:50%; background:#8b5cf6;"></span>
                     2ª Mensagem (Follow-up)
                   </span>
-                  <span class="message-step-delay">24 horas após se sem resposta</span>
+                  <select id="wz-delay-2" class="message-step-delay" title="Tempo após a 1ª mensagem se não houver resposta"
+                    style="background:rgba(15, 23, 42, 0.85); color:#c4b5fd; border:1px solid rgba(139, 92, 246, 0.35); border-radius:6px; padding:0.15rem 0.45rem; font-size:0.74rem; cursor:pointer; outline:none;">
+                    <option value="1440" selected>24 horas após se sem resposta</option>
+                    <option value="720">12 horas após se sem resposta</option>
+                    <option value="60">1 hora após se sem resposta</option>
+                    <option value="5">5 minutos após (teste rápido)</option>
+                    <option value="2">2 minutos após (teste rápido)</option>
+                  </select>
                 </div>
                 <textarea id="wz-msg-2" class="message-textarea"
                   placeholder="Digite a segunda mensagem de follow-up...">{nome}, consegui simular duas administradoras com taxas administrativas promocionais para o seu perfil. Deseja que eu envie a tabela comparativa aqui no WhatsApp?</textarea>
@@ -1856,6 +1874,7 @@
                   <span>Variáveis:</span>
                   <span class="variable-chip" onclick="insertWzTag('wz-msg-2', '{nome}')">{nome}</span>
                   <span class="variable-chip" onclick="insertWzTag('wz-msg-2', '{credito}')">{credito}</span>
+                  <span class="variable-chip" onclick="insertWzTag('wz-msg-2', '{categoria}')">{categoria}</span>
                 </div>
               </div>
 
@@ -1866,13 +1885,22 @@
                     <span style="width:7px; height:7px; border-radius:50%; background:#10b981;"></span>
                     3ª Mensagem (Última Chamada)
                   </span>
-                  <span class="message-step-delay">48 horas após se sem resposta</span>
+                  <select id="wz-delay-3" class="message-step-delay" title="Tempo após a 1ª mensagem se não houver resposta"
+                    style="background:rgba(15, 23, 42, 0.85); color:#6ee7b7; border:1px solid rgba(16, 185, 129, 0.35); border-radius:6px; padding:0.15rem 0.45rem; font-size:0.74rem; cursor:pointer; outline:none;">
+                    <option value="2880" selected>48 horas após se sem resposta</option>
+                    <option value="4320">72 horas após se sem resposta</option>
+                    <option value="120">2 horas após se sem resposta</option>
+                    <option value="10">10 minutos após (teste rápido)</option>
+                    <option value="4">4 minutos após (teste rápido)</option>
+                  </select>
                 </div>
                 <textarea id="wz-msg-3" class="message-textarea"
                   placeholder="Digite a terceira mensagem...">{nome}, última chamada: estamos fechando o grupo com parcelas reduzidas até a contemplação. Se ainda tiver interesse em planejar sem juros, me avise!</textarea>
                 <div class="variables-hint">
                   <span>Variáveis:</span>
                   <span class="variable-chip" onclick="insertWzTag('wz-msg-3', '{nome}')">{nome}</span>
+                  <span class="variable-chip" onclick="insertWzTag('wz-msg-3', '{credito}')">{credito}</span>
+                  <span class="variable-chip" onclick="insertWzTag('wz-msg-3', '{categoria}')">{categoria}</span>
                 </div>
               </div>
             </div>
@@ -1926,6 +1954,100 @@
             </div>
           </div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: EDITAR MENSAGENS E TEMPOS DA CAMPANHA ATIVA -->
+  <div class="modal-overlay" id="modal-editar-campanha-msgs">
+    <div class="modal-content"
+      style="max-width:640px; max-height:90vh; overflow-y:auto; background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-md); padding:1.5rem;">
+      <div class="modal-header"
+        style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; border-bottom:1px solid var(--border-color); padding-bottom:0.75rem;">
+        <div>
+          <h3 style="font-size:1.1rem; color:var(--text-main); margin:0;">✏️ Editar Mensagens da Campanha</h3>
+          <p id="edit-camp-subtitle" style="font-size:0.76rem; color:var(--text-muted); margin:0.2rem 0 0;">As alterações atualizam imediatamente os follow-ups agendados no servidor (Railway).</p>
+        </div>
+        <button class="modal-close" onclick="closeEditarCampanhaMsgsModal()"
+          style="background:transparent; border:none; color:var(--text-muted); font-size:1.5rem; cursor:pointer;">&times;</button>
+      </div>
+
+      <div class="message-steps-accordion" style="gap:0.9rem;">
+        <!-- 1ª Mensagem -->
+        <div class="message-step-box">
+          <div class="message-step-header">
+            <span class="message-step-title">
+              <span style="width:7px; height:7px; border-radius:50%; background:#0ea5e9;"></span>
+              1ª Mensagem (Imediata)
+            </span>
+            <span class="message-step-delay">Para novos/pendentes</span>
+          </div>
+          <textarea id="edit-camp-msg-1" class="message-textarea" placeholder="Digite a primeira mensagem..."></textarea>
+          <div class="variables-hint">
+            <span>Variáveis:</span>
+            <span class="variable-chip" onclick="insertWzTag('edit-camp-msg-1', '{nome}')">{nome}</span>
+            <span class="variable-chip" onclick="insertWzTag('edit-camp-msg-1', '{credito}')">{credito}</span>
+            <span class="variable-chip" onclick="insertWzTag('edit-camp-msg-1', '{categoria}')">{categoria}</span>
+          </div>
+        </div>
+
+        <!-- 2ª Mensagem -->
+        <div class="message-step-box">
+          <div class="message-step-header">
+            <span class="message-step-title">
+              <span style="width:7px; height:7px; border-radius:50%; background:#8b5cf6;"></span>
+              2ª Mensagem (Follow-up)
+            </span>
+            <select id="edit-camp-delay-2" class="message-step-delay"
+              style="background:rgba(15, 23, 42, 0.85); color:#c4b5fd; border:1px solid rgba(139, 92, 246, 0.35); border-radius:6px; padding:0.15rem 0.45rem; font-size:0.74rem; cursor:pointer; outline:none;">
+              <option value="1440">24 horas após se sem resposta</option>
+              <option value="720">12 horas após se sem resposta</option>
+              <option value="60">1 hora após se sem resposta</option>
+              <option value="5">5 minutos após (teste rápido)</option>
+              <option value="2">2 minutos após (teste rápido)</option>
+            </select>
+          </div>
+          <textarea id="edit-camp-msg-2" class="message-textarea" placeholder="Digite a segunda mensagem de follow-up..."></textarea>
+          <div class="variables-hint">
+            <span>Variáveis:</span>
+            <span class="variable-chip" onclick="insertWzTag('edit-camp-msg-2', '{nome}')">{nome}</span>
+            <span class="variable-chip" onclick="insertWzTag('edit-camp-msg-2', '{credito}')">{credito}</span>
+            <span class="variable-chip" onclick="insertWzTag('edit-camp-msg-2', '{categoria}')">{categoria}</span>
+          </div>
+        </div>
+
+        <!-- 3ª Mensagem -->
+        <div class="message-step-box">
+          <div class="message-step-header">
+            <span class="message-step-title">
+              <span style="width:7px; height:7px; border-radius:50%; background:#10b981;"></span>
+              3ª Mensagem (Última Chamada)
+            </span>
+            <select id="edit-camp-delay-3" class="message-step-delay"
+              style="background:rgba(15, 23, 42, 0.85); color:#6ee7b7; border:1px solid rgba(16, 185, 129, 0.35); border-radius:6px; padding:0.15rem 0.45rem; font-size:0.74rem; cursor:pointer; outline:none;">
+              <option value="2880">48 horas após se sem resposta</option>
+              <option value="4320">72 horas após se sem resposta</option>
+              <option value="120">2 horas após se sem resposta</option>
+              <option value="10">10 minutos após (teste rápido)</option>
+              <option value="4">4 minutos após (teste rápido)</option>
+            </select>
+          </div>
+          <textarea id="edit-camp-msg-3" class="message-textarea" placeholder="Digite a terceira mensagem..."></textarea>
+          <div class="variables-hint">
+            <span>Variáveis:</span>
+            <span class="variable-chip" onclick="insertWzTag('edit-camp-msg-3', '{nome}')">{nome}</span>
+            <span class="variable-chip" onclick="insertWzTag('edit-camp-msg-3', '{credito}')">{credito}</span>
+            <span class="variable-chip" onclick="insertWzTag('edit-camp-msg-3', '{categoria}')">{categoria}</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; gap:0.6rem; margin-top:1.25rem; border-top:1px solid var(--border-color); padding-top:1rem;">
+        <button type="button" class="btn btn-secondary" onclick="closeEditarCampanhaMsgsModal()" style="font-size:0.84rem; padding:0.55rem 1rem;">Cancelar</button>
+        <button type="button" class="btn btn-primary" id="btn-save-edit-camp-msgs" onclick="salvarEdicaoMensagensCampanha()"
+          style="font-size:0.84rem; padding:0.55rem 1.15rem; background:linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);">
+          💾 Salvar & Atualizar Agendamentos
+        </button>
       </div>
     </div>
   </div>
@@ -2043,8 +2165,8 @@
   </div>
 
   <script>
-    window.APP_VERSION = '1.1.2';
-    console.log('%c C7 Contempla V 1.1.2 iniciado ', 'background: #2563eb; color: #fff; font-weight: bold; border-radius: 4px; padding: 2px 6px;');
+    window.APP_VERSION = '1.1.3';
+    console.log('%c C7 Contempla V 1.1.3 iniciado ', 'background: #2563eb; color: #fff; font-weight: bold; border-radius: 4px; padding: 2px 6px;');
 
     function toggleSidebarMobile(open) {
       var sidebar = document.getElementById('app-sidebar');
@@ -2129,7 +2251,7 @@
       }
     }
   </script>
-  <script type="module" src="app.js?v=20261204_v121"></script>
+  <script type="module" src="app.js?v=20261205_v122"></script>
 </body>
 
 </html>

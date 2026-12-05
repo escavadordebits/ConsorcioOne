@@ -1510,12 +1510,105 @@ const initApp = () => {
       saveCampanhasData();
       renderCampanhas();
 
+      // Pausa ou retoma também os follow-ups agendados no servidor (Railway)
+      if (typeof pauseCampaignFollowUpsOnServer === 'function') {
+        pauseCampaignFollowUpsOnServer(activeCamp.id, activeCamp.status !== 'ATIVA');
+      }
+
       // Se foi retomada para ATIVA, dispara as mensagens iniciais dos pendentes
       if (activeCamp.status === 'ATIVA') {
         triggerCampaignDispatch(activeCamp);
       }
     });
   }
+
+  // Modal de Edição das Mensagens e Intervalos de uma Campanha já criada
+  window.openEditarCampanhaMsgsModal = () => {
+    const activeCamp = getActiveCampanha();
+    if (!activeCamp) {
+      alert('Selecione ou crie uma campanha primeiro para editar as mensagens.');
+      return;
+    }
+
+    const subtitleEl = document.getElementById('edit-camp-subtitle');
+    const msg1El = document.getElementById('edit-camp-msg-1');
+    const msg2El = document.getElementById('edit-camp-msg-2');
+    const msg3El = document.getElementById('edit-camp-msg-3');
+    const delay2El = document.getElementById('edit-camp-delay-2');
+    const delay3El = document.getElementById('edit-camp-delay-3');
+
+    if (subtitleEl) {
+      subtitleEl.textContent = `Campanha: "${activeCamp.nome}" • Atualiza os textos e reagenda automaticamente a 2ª e 3ª mensagens no Railway.`;
+    }
+    if (msg1El) msg1El.value = activeCamp.mensagem1 || '';
+    if (msg2El) msg2El.value = activeCamp.mensagem2 || '';
+    if (msg3El) msg3El.value = activeCamp.mensagem3 || '';
+    if (delay2El) delay2El.value = String(activeCamp.delay2Minutes || 1440);
+    if (delay3El) delay3El.value = String(activeCamp.delay3Minutes || 2880);
+
+    const modal = document.getElementById('modal-editar-campanha-msgs');
+    if (modal) modal.classList.add('active');
+  };
+
+  window.closeEditarCampanhaMsgsModal = () => {
+    const modal = document.getElementById('modal-editar-campanha-msgs');
+    if (modal) modal.classList.remove('active');
+  };
+
+  window.salvarEdicaoMensagensCampanha = async () => {
+    const activeCamp = getActiveCampanha();
+    if (!activeCamp) return;
+
+    const btnSave = document.getElementById('btn-save-edit-camp-msgs');
+    const msg1El = document.getElementById('edit-camp-msg-1');
+    const msg2El = document.getElementById('edit-camp-msg-2');
+    const msg3El = document.getElementById('edit-camp-msg-3');
+    const delay2El = document.getElementById('edit-camp-delay-2');
+    const delay3El = document.getElementById('edit-camp-delay-3');
+
+    const newMsg1 = (msg1El?.value || '').trim();
+    const newMsg2 = (msg2El?.value || '').trim();
+    const newMsg3 = (msg3El?.value || '').trim();
+    const newDelay2 = Number(delay2El?.value) || 1440;
+    const newDelay3 = Number(delay3El?.value) || 2880;
+
+    if (!newMsg1) {
+      alert('A 1ª Mensagem não pode ficar vazia.');
+      if (msg1El) msg1El.focus();
+      return;
+    }
+
+    if (btnSave) {
+      btnSave.disabled = true;
+      btnSave.textContent = 'Salvando...';
+    }
+
+    try {
+      activeCamp.mensagem1 = newMsg1;
+      activeCamp.mensagem2 = newMsg2;
+      activeCamp.mensagem3 = newMsg3;
+      activeCamp.delay2Minutes = newDelay2;
+      activeCamp.delay3Minutes = newDelay3;
+      saveCampanhasData();
+
+      // Reagenda a 2ª e 3ª mensagens no Railway com os novos textos e tempos para quem ainda não respondeu
+      const scheduledRes = await scheduleCampaignFollowUpsOnServer(activeCamp);
+      closeEditarCampanhaMsgsModal();
+      renderCampanhas();
+
+      const scheduledCount = scheduledRes?.scheduled ?? 0;
+      alert(
+        `✓ Mensagens da campanha "${activeCamp.nome}" atualizadas com sucesso!\n\n` +
+        `• Novos textos salvos (1ª, 2ª e 3ª mensagens).\n` +
+        `• ${scheduledCount} follow-up(s) pendente(s) atualizado(s) no agendador do servidor (Railway).`
+      );
+    } finally {
+      if (btnSave) {
+        btnSave.disabled = false;
+        btnSave.textContent = '💾 Salvar & Atualizar Agendamentos';
+      }
+    }
+  };
 
   // Excluir campanha ativa juntamente com seus prospects e conversas/mensagens na Caixa de Entrada
   window.excluirCampanhaAtiva = () => {
@@ -1589,6 +1682,9 @@ const initApp = () => {
       if (removedPhones.length === 0 && removedMsgIds.length > 0) {
         deleteGatewayInboxMessages({ messageIds: removedMsgIds });
       }
+    }
+    if (typeof deleteCampaignFollowUpsOnServer === 'function') {
+      deleteCampaignFollowUpsOnServer(deletedId);
     }
 
     if (activeConversaId && !conversasData.some(c => c.id === activeConversaId)) {
@@ -2743,7 +2839,130 @@ const initApp = () => {
     return msg;
   };
 
-  // Disparo automático da 1ª Mensagem (Imediata) da campanha (2ª e 3ª ficam reservadas para follow-up 24h/48h)
+  // --- COMUNICAÇÃO COM O AGENDADOR REAL DE FOLLOW-UP (24H / 48H) NO SERVIDOR (RAILWAY) ---
+  const scheduleCampaignFollowUpsOnServer = async (camp) => {
+    if (!camp || !camp.prospects || camp.prospects.length === 0) return { scheduled: 0 };
+    const cfg = getWhatsAppConfig();
+    const instance = (cfg.instance || 'c7contempla').trim();
+    const apiKey = (cfg.apiKey || 'c7contempla_secret_key').trim();
+    if (!instance) return { scheduled: 0 };
+
+    const delay2Min = Number(camp.delay2Minutes) || 1440; // 24h padrão
+    const delay3Min = Number(camp.delay3Minutes) || 2880; // 48h padrão
+    const msg2Tpl = (camp.mensagem2 || '').trim();
+    const msg3Tpl = (camp.mensagem3 || '').trim();
+
+    const items = [];
+    const now = Date.now();
+
+    camp.prospects.forEach(p => {
+      // Não agenda follow-up para quem já respondeu ou foi convertido
+      if (p.status === 'Respondeu' || p.status === 'Convertido') return;
+
+      const baseTime = Number(p.sentAt1) || now;
+      const fullPhone = formatExtractedPhone(p.whatsapp) || p.whatsapp;
+      const digits = String(fullPhone || '').replace(/\D/g, '');
+      if (digits.length < 10) return;
+
+      if (msg2Tpl && !p.sentAt2) {
+        items.push({
+          prospectId: p.id || '',
+          nome: p.nome || 'Cliente',
+          phone: digits,
+          formattedPhone: fullPhone,
+          step: '2ª Mensagem',
+          text: formatCampaignMessage(msg2Tpl, p, camp),
+          sendAt: baseTime + (delay2Min * 60 * 1000),
+          paused: camp.status !== 'ATIVA'
+        });
+      }
+
+      if (msg3Tpl && !p.sentAt3) {
+        items.push({
+          prospectId: p.id || '',
+          nome: p.nome || 'Cliente',
+          phone: digits,
+          formattedPhone: fullPhone,
+          step: '3ª Mensagem',
+          text: formatCampaignMessage(msg3Tpl, p, camp),
+          sendAt: baseTime + (delay3Min * 60 * 1000),
+          paused: camp.status !== 'ATIVA'
+        });
+      }
+    });
+
+    try {
+      const { resp } = await fetchWithEvolutionFallback(
+        `/campaign/schedule/${encodeURIComponent(instance)}`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': apiKey,
+            'ngrok-skip-browser-warning': 'true'
+          },
+          body: JSON.stringify({
+            campaignId: camp.id,
+            campaignName: camp.nome,
+            items
+          })
+        },
+        cfg.apiUrl
+      );
+      if (resp.ok) {
+        return await resp.json();
+      }
+    } catch (e) {
+      console.warn('Aviso ao agendar follow-ups no servidor:', e);
+    }
+    return { scheduled: 0 };
+  };
+
+  const pauseCampaignFollowUpsOnServer = async (campaignId, paused) => {
+    try {
+      const cfg = getWhatsAppConfig();
+      const instance = (cfg.instance || 'c7contempla').trim();
+      const apiKey = (cfg.apiKey || 'c7contempla_secret_key').trim();
+      if (!instance || !campaignId) return;
+      await fetchWithEvolutionFallback(
+        `/campaign/schedule/pause/${encodeURIComponent(instance)}`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': apiKey,
+            'ngrok-skip-browser-warning': 'true'
+          },
+          body: JSON.stringify({ campaignId, paused: Boolean(paused) })
+        },
+        cfg.apiUrl
+      );
+    } catch (e) {}
+  };
+
+  const deleteCampaignFollowUpsOnServer = async (campaignId) => {
+    try {
+      const cfg = getWhatsAppConfig();
+      const instance = (cfg.instance || 'c7contempla').trim();
+      const apiKey = (cfg.apiKey || 'c7contempla_secret_key').trim();
+      if (!instance || !campaignId) return;
+      await fetchWithEvolutionFallback(
+        `/campaign/schedule/delete/${encodeURIComponent(instance)}`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': apiKey,
+            'ngrok-skip-browser-warning': 'true'
+          },
+          body: JSON.stringify({ campaignId })
+        },
+        cfg.apiUrl
+      );
+    } catch (e) {}
+  };
+
+  // Disparo automático da 1ª Mensagem (Imediata) da campanha + Agendamento da 2ª e 3ª no servidor (Railway)
   const triggerCampaignDispatch = async (camp) => {
     if (!camp || camp.status !== 'ATIVA' || !camp.prospects || camp.prospects.length === 0) return;
 
@@ -2842,8 +3061,9 @@ const initApp = () => {
         }
         saveConversasData();
 
-        // 3. Atualiza etapa e status do prospect
+        // 3. Atualiza etapa, timestamp e status do prospect
         p.etapa = '1ª Mensagem';
+        p.sentAt1 = Date.now();
         if (p.status !== 'Respondeu' && p.status !== 'Convertido') {
           p.status = envioReal ? 'Entregue' : (isApiActive ? 'Erro Envio' : 'Entregue');
         }
@@ -2854,6 +3074,11 @@ const initApp = () => {
         saveCampanhasData();
         renderCampanhas();
         renderInbox();
+
+        // 5. Agenda a 2ª e 3ª mensagens no servidor (Railway) respeitando os intervalos configurados
+        if (idx === pendentes.length - 1 && isApiActive) {
+          scheduleCampaignFollowUpsOnServer(camp);
+        }
       }, (idx + 1) * 1500);
     });
   };
@@ -2864,14 +3089,18 @@ const initApp = () => {
     const nome = inputNome ? inputNome.value.trim() : 'Nova Campanha';
     const segmento = selectCat ? selectCat.value : 'IMOVEL';
 
-    // Captura as mensagens configuradas no Passo 3 do assistente
+    // Captura as mensagens e os tempos de espera configurados no Passo 3 do assistente
     const msg1Input = document.getElementById('wz-msg-1');
     const msg2Input = document.getElementById('wz-msg-2');
     const msg3Input = document.getElementById('wz-msg-3');
+    const delay2Input = document.getElementById('wz-delay-2');
+    const delay3Input = document.getElementById('wz-delay-3');
 
     const mensagem1 = msg1Input ? msg1Input.value.trim() : 'Olá {nome}, tudo bem? Sou especialista da C7 Contempla. Vi seu interesse em uma cota de {categoria} no valor de R$ {credito}. Posso te apresentar opções sem juros?';
     const mensagem2 = msg2Input ? msg2Input.value.trim() : '{nome}, consegui simular duas administradoras com taxas administrativas promocionais para o seu perfil. Deseja que eu envie a tabela comparativa aqui no WhatsApp?';
     const mensagem3 = msg3Input ? msg3Input.value.trim() : '';
+    const delay2Minutes = Number(delay2Input?.value) || 1440;
+    const delay3Minutes = Number(delay3Input?.value) || 2880;
 
     let prospects = [];
     if (wzSelectedSource === 'CSV') {
@@ -2915,6 +3144,8 @@ const initApp = () => {
       mensagem1: mensagem1,
       mensagem2: mensagem2,
       mensagem3: mensagem3,
+      delay2Minutes: delay2Minutes,
+      delay3Minutes: delay3Minutes,
       disparos: prospects.length,
       entregues: 0,
       respostas: 0,
@@ -3618,9 +3849,101 @@ const initApp = () => {
     }
   };
 
-  // Inicia o polling contínuo de novas respostas do WhatsApp a cada 3 segundos
+  // Sincroniza follow-ups (2ª e 3ª mensagens) já disparados automaticamente pelo agendador do Railway
+  let isPollingSchedules = false;
+  const syncScheduledFollowUpsFromServer = async () => {
+    if (isPollingSchedules) return;
+    const cfg = getWhatsAppConfig();
+    const instance = (cfg.instance || 'c7contempla').trim();
+    const apiKey = (cfg.apiKey || 'c7contempla_secret_key').trim();
+    if (!instance) return;
+
+    isPollingSchedules = true;
+    try {
+      const { resp } = await fetchWithEvolutionFallback(
+        `/campaign/schedule/${encodeURIComponent(instance)}`,
+        {
+          method: 'GET',
+          headers: {
+            'apikey': apiKey,
+            'ngrok-skip-browser-warning': 'true'
+          }
+        },
+        cfg.apiUrl
+      );
+      if (!resp.ok) return;
+      const data = await resp.json();
+      const jobs = Array.isArray(data?.schedules) ? data.schedules : [];
+      const sentJobs = jobs.filter(j => j.status === 'sent');
+      if (sentJobs.length === 0) return;
+
+      const deletedSet = getDeletedWaIds();
+      let inboxChanged = false;
+      let campChanged = false;
+
+      sentJobs.forEach(job => {
+        const syncId = job.waMsgId || job.id;
+        if (!syncId || deletedSet.has(String(syncId))) return;
+
+        const jobCore = getBrPhoneCore(job.phone);
+
+        // 1. Atualiza etapa do prospect na campanha
+        const camp = campanhasData.find(c => c.id === job.campaignId);
+        if (camp) {
+          (camp.prospects || []).forEach(p => {
+            if (getBrPhoneCore(p.whatsapp) === jobCore) {
+              if (job.step === '2ª Mensagem' && !p.sentAt2) {
+                p.sentAt2 = job.sentAt || Date.now();
+                p.etapa = '2ª Mensagem';
+                p.data = job.sentHora || p.data;
+                campChanged = true;
+              } else if (job.step === '3ª Mensagem' && !p.sentAt3) {
+                p.sentAt3 = job.sentAt || Date.now();
+                p.etapa = '3ª Mensagem';
+                p.data = job.sentHora || p.data;
+                campChanged = true;
+              }
+            }
+          });
+        }
+
+        // 2. Adiciona o balão da 2ª / 3ª mensagem enviada na conversa da Caixa de Entrada
+        const conv = conversasData.find(c => getBrPhoneCore(c.whatsapp) === jobCore);
+        if (conv) {
+          const alreadyInConv = (conv.mensagens || []).some(m => m.id === syncId || m.waMsgId === syncId);
+          if (!alreadyInConv) {
+            conv.mensagens.push({
+              id: syncId,
+              waMsgId: syncId,
+              texto: job.text,
+              remetente: 'agente',
+              hora: job.sentHora || 'Agora'
+            });
+            inboxChanged = true;
+          }
+        }
+        addDeletedWaIds([syncId]);
+      });
+
+      if (inboxChanged) {
+        saveConversasData();
+        renderInbox();
+      }
+      if (campChanged) {
+        saveCampanhasData();
+        renderCampanhas();
+      }
+    } catch (e) {
+    } finally {
+      isPollingSchedules = false;
+    }
+  };
+
+  // Inicia o polling contínuo de novas respostas do WhatsApp (3s) e follow-ups agendados (10s)
   setInterval(pollIncomingWhatsAppMessages, 3000);
   setTimeout(pollIncomingWhatsAppMessages, 1000);
+  setInterval(syncScheduledFollowUpsFromServer, 10000);
+  setTimeout(syncScheduledFollowUpsFromServer, 2500);
 
   const btnInboxSend = document.getElementById('btn-inbox-send');
   if (btnInboxSend) {

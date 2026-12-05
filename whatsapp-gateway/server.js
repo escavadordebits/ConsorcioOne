@@ -348,6 +348,9 @@ async function getOrCreateInstance(instanceName) {
         }
         saveIncomingToDisk(instData.incomingMessages);
 
+        // Se o cliente respondeu, cancela automaticamente a 2ª e 3ª mensagens agendadas para esse número
+        cancelPendingSchedulesForPhone(instanceName, senderPhone);
+
         console.log(`[${instanceName}] 📩 Resposta recebida de +${senderPhone} (${pushName || 'Cliente'}): "${incomingItem.text}"`);
       } catch (err) {
         console.error(`[${instanceName}] Erro ao processar mensagem recebida:`, err);
@@ -657,3 +660,246 @@ const handleDeleteInboxMessages = (req, res) => {
 
 app.delete('/message/inbox/:instance', handleDeleteInboxMessages);
 app.post('/message/inbox/delete/:instance', handleDeleteInboxMessages);
+
+// =========================================================================
+// 7. AGENDADOR REAL DE FOLLOW-UP DE CAMPANHAS (2ª MENSAGEM 24H / 3ª MENSAGEM 48H)
+// Roda 24h no servidor (Railway) mesmo com o navegador fechado e cancela se o cliente responder
+// =========================================================================
+const getBrPhoneCoreServer = (rawPhone) => {
+  let d = String(rawPhone || '').replace(/\D/g, '');
+  if (d.startsWith('55') && d.length >= 12) d = d.slice(2);
+  if (d.length >= 10) return d.slice(0, 2) + d.slice(-8);
+  return d;
+};
+
+const getSchedulesFilePath = (instanceName) => path.join(SESSIONS_BASE_DIR, `schedules_${instanceName}.json`);
+
+const loadSchedulesForInstance = (instanceName) => {
+  try {
+    const file = getSchedulesFilePath(instanceName);
+    if (fs.existsSync(file)) {
+      const parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
+      return Array.isArray(parsed) ? parsed : [];
+    }
+  } catch (e) {}
+  return [];
+};
+
+const saveSchedulesForInstance = (instanceName, list) => {
+  try {
+    if (!fs.existsSync(SESSIONS_BASE_DIR)) {
+      fs.mkdirSync(SESSIONS_BASE_DIR, { recursive: true });
+    }
+    const file = getSchedulesFilePath(instanceName);
+    fs.writeFileSync(file, JSON.stringify((list || []).slice(-1000), null, 2), 'utf8');
+  } catch (e) {
+    console.error(`[${instanceName}] Erro ao salvar agendamentos:`, e.message);
+  }
+};
+
+function cancelPendingSchedulesForPhone(instanceName, rawPhone) {
+  const targetCore = getBrPhoneCoreServer(rawPhone);
+  if (!targetCore || targetCore.length < 8) return;
+  const list = loadSchedulesForInstance(instanceName);
+  let changed = false;
+  list.forEach(job => {
+    if (job.status === 'pending' && getBrPhoneCoreServer(job.phone) === targetCore) {
+      job.status = 'cancelled_replied';
+      job.cancelledAt = Date.now();
+      changed = true;
+    }
+  });
+  if (changed) {
+    saveSchedulesForInstance(instanceName, list);
+    console.log(`[${instanceName}] 🛑 Follow-ups pendentes cancelados para +${rawPhone} (cliente respondeu).`);
+  }
+}
+
+// Agendar ou atualizar follow-ups (2ª e 3ª mensagens) de uma campanha
+app.post('/campaign/schedule/:instance', (req, res) => {
+  const { instance } = req.params;
+  const { campaignId, campaignName, items } = req.body || {};
+
+  if (!campaignId || !Array.isArray(items)) {
+    return res.status(400).json({ error: 'Parâmetros "campaignId" e "items" são obrigatórios.' });
+  }
+
+  let list = loadSchedulesForInstance(instance);
+
+  // Remove agendamentos ainda pendentes desta campanha para substituir pelos novos textos/horários (suporta edição)
+  list = list.filter(j => !(j.campaignId === campaignId && j.status === 'pending'));
+
+  const now = Date.now();
+  let added = 0;
+
+  items.forEach((item, idx) => {
+    const cleanText = String(item.text || '').trim();
+    let digits = String(item.phone || '').replace(/\D/g, '');
+    if (!digits.startsWith('55') && (digits.length === 10 || digits.length === 11)) {
+      digits = '55' + digits;
+    }
+    if (!cleanText || digits.length < 12) return;
+
+    const sendAtMs = Number(item.sendAt) || (now + 24 * 60 * 60 * 1000);
+    // Evita reagendar uma etapa que já foi enviada ou cancelada por resposta para este prospect
+    const alreadyDone = list.some(
+      j =>
+        j.campaignId === campaignId &&
+        j.step === item.step &&
+        getBrPhoneCoreServer(j.phone) === getBrPhoneCoreServer(digits) &&
+        (j.status === 'sent' || j.status === 'cancelled_replied')
+    );
+    if (alreadyDone) return;
+
+    list.push({
+      id: `sch-${campaignId}-${item.step}-${digits}-${now}-${idx}`,
+      campaignId,
+      campaignName: campaignName || 'Campanha WhatsApp',
+      prospectId: item.prospectId || '',
+      nome: item.nome || 'Cliente',
+      phone: digits,
+      formattedPhone: item.formattedPhone || item.phone,
+      step: item.step || '2ª Mensagem',
+      text: cleanText,
+      sendAt: sendAtMs,
+      paused: Boolean(item.paused),
+      status: 'pending',
+      createdAt: now
+    });
+    added++;
+  });
+
+  saveSchedulesForInstance(instance, list);
+  console.log(`[${instance}] ⏰ ${added} agendamento(s) de follow-up salvos para campanha "${campaignName || campaignId}".`);
+
+  res.json({
+    status: 'SUCCESS',
+    scheduled: added,
+    totalJobs: list.length
+  });
+});
+
+// Pausar ou retomar agendamentos de uma campanha
+app.post('/campaign/schedule/pause/:instance', (req, res) => {
+  const { instance } = req.params;
+  const { campaignId, paused } = req.body || {};
+  if (!campaignId) return res.status(400).json({ error: 'Parâmetro "campaignId" é obrigatório.' });
+
+  const list = loadSchedulesForInstance(instance);
+  let updated = 0;
+  list.forEach(j => {
+    if (j.campaignId === campaignId && j.status === 'pending') {
+      j.paused = Boolean(paused);
+      updated++;
+    }
+  });
+  saveSchedulesForInstance(instance, list);
+  res.json({ status: 'SUCCESS', updated, paused: Boolean(paused) });
+});
+
+// Excluir todos os agendamentos de uma campanha excluída
+app.post('/campaign/schedule/delete/:instance', (req, res) => {
+  const { instance } = req.params;
+  const { campaignId } = req.body || {};
+  if (!campaignId) return res.status(400).json({ error: 'Parâmetro "campaignId" é obrigatório.' });
+
+  const list = loadSchedulesForInstance(instance);
+  const filtered = list.filter(j => j.campaignId !== campaignId);
+  saveSchedulesForInstance(instance, filtered);
+  res.json({ status: 'SUCCESS', removed: list.length - filtered.length });
+});
+
+// Listar agendamentos (para sincronização da UI com mensagens já disparadas pelo Railway)
+app.get('/campaign/schedule/:instance', (req, res) => {
+  const { instance } = req.params;
+  const list = loadSchedulesForInstance(instance);
+  res.json({
+    status: 'SUCCESS',
+    instance,
+    schedules: list
+  });
+});
+
+// Worker contínuo (a cada 15 segundos) que dispara os follow-ups cujo horário chegou
+let isProcessingSchedules = false;
+setInterval(async () => {
+  if (isProcessingSchedules) return;
+  isProcessingSchedules = true;
+
+  try {
+    if (!fs.existsSync(SESSIONS_BASE_DIR)) return;
+    const files = fs.readdirSync(SESSIONS_BASE_DIR).filter(f => f.startsWith('schedules_') && f.endsWith('.json'));
+
+    for (const file of files) {
+      const instanceName = file.replace(/^schedules_/, '').replace(/\.json$/, '');
+      const list = loadSchedulesForInstance(instanceName);
+      const now = Date.now();
+      const dueJobs = list.filter(j => j.status === 'pending' && !j.paused && Number(j.sendAt) <= now);
+      if (dueJobs.length === 0) continue;
+
+      let inst = instances[instanceName];
+      if (!inst) {
+        const authDir = path.join(SESSIONS_BASE_DIR, instanceName);
+        if (fs.existsSync(authDir)) {
+          try {
+            inst = await getOrCreateInstance(instanceName);
+          } catch (e) {}
+        }
+      }
+      if (!inst || inst.status !== 'open' || !inst.sock) continue;
+
+      let changed = false;
+      for (const job of dueJobs) {
+        try {
+          const sent = await enqueueInstanceSend(instanceName, async () => {
+            let targetJid = `${job.phone}@s.whatsapp.net`;
+            try {
+              const waResults = await Promise.race([
+                inst.sock.onWhatsApp(job.phone),
+                new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 4000))
+              ]);
+              if (Array.isArray(waResults) && waResults[0] && waResults[0].jid) {
+                targetJid = waResults[0].jid;
+              }
+            } catch (e) {}
+
+            const resMsg = await inst.sock.sendMessage(targetJid, { text: job.text });
+            if (resMsg?.key?.id) {
+              inst.apiSentMsgIds.add(resMsg.key.id);
+              inst.sentMsgIdToPhone[resMsg.key.id] = job.phone;
+            }
+            inst.lastMessagedPhone = job.phone;
+            return resMsg;
+          });
+
+          const dt = new Date();
+          job.status = 'sent';
+          job.sentAt = Date.now();
+          job.sentHora = `${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`;
+          job.waMsgId = sent?.key?.id || `sch-sent-${Date.now()}`;
+          changed = true;
+          console.log(`[${instanceName}] ⏰✓ Follow-up (${job.step}) enviado para +${job.phone} (${job.nome}).`);
+        } catch (err) {
+          job.retries = (job.retries || 0) + 1;
+          if (job.retries >= 3) {
+            job.status = 'error';
+            job.error = err.message;
+          } else {
+            // Reagenda para tentar novamente em 2 minutos
+            job.sendAt = Date.now() + 2 * 60 * 1000;
+          }
+          changed = true;
+          console.error(`[${instanceName}] Erro ao enviar follow-up (${job.step}) para +${job.phone}:`, err.message);
+        }
+      }
+
+      if (changed) {
+        saveSchedulesForInstance(instanceName, list);
+      }
+    }
+  } catch (e) {
+    console.error('[Scheduler] Erro no loop de agendamentos:', e.message);
+  } finally {
+    isProcessingSchedules = false;
+  }
+}, 15000);
