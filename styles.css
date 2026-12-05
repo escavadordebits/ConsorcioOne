@@ -2088,24 +2088,63 @@ button:focus, input:focus, select:focus {
 }
 
 /* Tabela de Cartas Contempladas */
+.cartas-scroll-hint {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.76rem;
+  color: #7dd3fc;
+  background: rgba(14, 165, 233, 0.1);
+  border: 1px solid rgba(14, 165, 233, 0.28);
+  border-radius: var(--radius-sm);
+  padding: 0.45rem 0.75rem;
+  margin-bottom: 0.65rem;
+}
+
 .cartas-table-container {
   background: var(--bg-card);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
-  overflow: hidden;
+  overflow-x: auto;
+  overflow-y: auto;
+  max-height: 70vh;
+  width: 100%;
+  max-width: 100%;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;
+  scrollbar-width: auto;
+  scrollbar-color: #38bdf8 rgba(15, 23, 42, 0.75);
   box-shadow: var(--shadow-lg);
   margin-bottom: 1.5rem;
 }
 
+.cartas-table-container::-webkit-scrollbar {
+  height: 10px;
+  width: 8px;
+}
+
+.cartas-table-container::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.85);
+  border-radius: 6px;
+}
+
+.cartas-table-container::-webkit-scrollbar-thumb {
+  background: linear-gradient(90deg, #0ea5e9, #38bdf8);
+  border-radius: 6px;
+  border: 1px solid rgba(15, 23, 42, 0.6);
+}
+
 .cartas-table {
   width: 100%;
+  min-width: 980px;
   border-collapse: collapse;
   text-align: left;
   font-size: 0.9rem;
 }
 
 .cartas-table th {
-  background: rgba(15, 23, 42, 0.9);
+  background: rgba(15, 23, 42, 0.97);
   padding: 1rem 0.85rem;
   color: #94a3b8;
   font-weight: 600;
@@ -2114,6 +2153,9 @@ button:focus, input:focus, select:focus {
   letter-spacing: 0.5px;
   border-bottom: 1px solid var(--border-color);
   white-space: nowrap;
+  position: sticky;
+  top: 0;
+  z-index: 5;
 }
 
 .cartas-table td {
@@ -2121,6 +2163,7 @@ button:focus, input:focus, select:focus {
   border-bottom: 1px solid rgba(255, 255, 255, 0.05);
   color: var(--text-main);
   vertical-align: middle;
+  white-space: nowrap;
 }
 
 .cartas-table tr:hover td {
@@ -3957,5 +4000,86 @@ input:checked + .slider-switch:before {
 
   .leads-source-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* Responsividade Global de Rolagem Horizontal e Vertical em Celular (Retrato e Paisagem) e Tablet */
+@media (max-width: 1024px) {
+  html, body {
+    overflow-x: auto;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .app-shell,
+  .app-main-area {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: visible;
+    overflow-y: visible;
+  }
+
+  .cartas-section,
+  .portal-section,
+  .campanhas-section,
+  .crm-section {
+    width: 100%;
+    max-width: 100%;
+    padding-bottom: 5.5rem !important;
+  }
+
+  .cartas-scroll-hint {
+    display: flex;
+  }
+
+  .cartas-table-container {
+    overflow-x: scroll !important;
+    overflow-y: auto !important;
+    max-height: 62vh;
+  }
+
+  .cartas-pagination-bar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  .cartas-pagination-bar > div {
+    flex-wrap: wrap;
+    width: 100%;
+  }
+
+  .prospects-container > div[style*="overflow-x"] {
+    overflow-x: scroll !important;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x pan-y;
+    scrollbar-width: auto;
+    scrollbar-color: #38bdf8 rgba(15, 23, 42, 0.75);
+  }
+
+  .prospects-table {
+    min-width: 780px;
+  }
+
+  .kanban-board {
+    overflow-x: auto !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x pan-y;
+    padding-bottom: 1rem;
+  }
+
+  .modal-content {
+    max-height: 90vh;
+    max-width: calc(100vw - 1.5rem) !important;
+    overflow-y: auto !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .app-topbar {
+    padding: 0.7rem 0.9rem;
+    flex-wrap: wrap;
+    gap: 0.5rem;
   }
 }
