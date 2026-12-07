@@ -7,7 +7,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <title>Portal e Simulador | C7 Contempla V 1.1.6</title>
+  <title>Portal e Simulador | C7 Contempla V 1.1.7</title>
   <meta name="description"
     content="Centralize e automatize a jornada de venda e atendimento de consórcios multimarcas com Inteligência Artificial.">
   <meta name="robots" content="noindex, nofollow">
@@ -227,7 +227,7 @@
             <button id="toggle-crm" class="dashboard-toggle-btn">CRM</button>
           </div>
 
-          <span class="badge-version" title="Versão da Aplicação">V 1.1.6</span>
+          <span class="badge-version" title="Versão da Aplicação">V 1.1.7</span>
           <span id="user-role-badge" style="display:none;">ADM</span>
           <span id="user-display-name" style="display:none;">Usuário</span>
           <span id="user-email-display" style="display:none;"></span>
@@ -362,6 +362,16 @@
               <span style="width:7px; height:7px; border-radius:50%; background:#10b981;"></span>
               <span id="text-campanha-status">Campanha Ativa</span>
             </span>
+
+            <button type="button" class="btn btn-secondary" id="btn-dispatch-next-batch"
+              onclick="dispararProximoLoteCampanha()"
+              title="Enviar o próximo lote de contatos pendentes respeitando o limite e o horário comercial"
+              style="display:none; align-items:center; gap:0.4rem; font-size:0.85rem; color:#34d399; border-color:rgba(16, 185, 129, 0.35); background:rgba(16, 185, 129, 0.1);">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <polygon points="5 3 19 12 5 21 5 3" />
+              </svg>
+              <span id="btn-next-batch-text">Enviar Próximo Lote</span>
+            </button>
 
             <button type="button" class="btn btn-secondary" id="btn-edit-campanha-msgs"
               onclick="openEditarCampanhaMsgsModal()"
@@ -1667,6 +1677,39 @@
                 <option value="ELETRO">Eletro & Pesados</option>
               </select>
             </div>
+
+            <!-- Controle Obrigatório de Quantidade por Lote & Horário Comercial -->
+            <div style="margin-top:1.1rem; padding:0.95rem; background:rgba(14, 165, 233, 0.06); border:1px solid rgba(14, 165, 233, 0.25); border-radius:var(--radius-md); display:flex; flex-direction:column; gap:0.85rem;">
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="wz-input-batch-limit"
+                  style="font-size:0.84rem; font-weight:600; color:var(--text-main); margin-bottom:0.35rem; display:block;">
+                  Quantidade de mensagens por disparo/lote *
+                </label>
+                <input type="number" id="wz-input-batch-limit" class="form-control" min="1" max="500" required
+                  placeholder="Ex: 20 (máx. recomendado: 25 por dia)"
+                  oninput="updateBatchRiskIndicator(this.value)"
+                  style="width:100%; padding:0.65rem 0.9rem; font-size:0.9rem; background:rgba(0,0,0,0.35); border:1px solid var(--border-color); border-radius:var(--radius-sm); color:var(--text-main); outline:none;">
+                <div id="wz-batch-risk-badge" style="margin-top:0.4rem; font-size:0.75rem; color:#94a3b8;">
+                  Informe quantos contatos deseja enviar por lote. Se a lista tiver mais contatos, o restante fica em espera para o próximo lote (sem re-envio).
+                </div>
+              </div>
+
+              <div class="form-group" style="margin-bottom:0;">
+                <label style="font-size:0.84rem; font-weight:600; color:var(--text-main); margin-bottom:0.35rem; display:block;">
+                  Intervalo de horário permitido (Horário Comercial) *
+                </label>
+                <div style="display:grid; grid-template-columns: 1fr auto 1fr; align-items:center; gap:0.6rem;">
+                  <input type="time" id="wz-input-time-start" class="form-control" value="09:00" required
+                    style="width:100%; padding:0.6rem 0.75rem; font-size:0.88rem; background:rgba(0,0,0,0.35); border:1px solid var(--border-color); border-radius:var(--radius-sm); color:var(--text-main); outline:none;">
+                  <span style="font-size:0.82rem; color:var(--text-muted);">até</span>
+                  <input type="time" id="wz-input-time-end" class="form-control" value="18:00" required
+                    style="width:100%; padding:0.6rem 0.75rem; font-size:0.88rem; background:rgba(0,0,0,0.35); border:1px solid var(--border-color); border-radius:var(--radius-sm); color:var(--text-main); outline:none;">
+                </div>
+                <span style="display:block; margin-top:0.3rem; font-size:0.72rem; color:var(--text-muted);">
+                  Nenhuma mensagem (1ª, 2ª ou 3ª) será enviada fora deste horário (fuso de Brasília).
+                </span>
+              </div>
+            </div>
           </div>
 
           <!-- Passo 2: Origem dos Leads (Páginas 2 e 3 do PDF) -->
@@ -1931,8 +1974,18 @@
               </div>
               <div
                 style="display:flex; justify-content:space-between; border-bottom:1px solid rgba(255, 255, 255, 0.05); padding-bottom:0.5rem;">
-                <span style="color:var(--text-muted); font-size:0.85rem;">Total de Prospects Selecionados:</span>
+                <span style="color:var(--text-muted); font-size:0.85rem;">Total de Prospects na Lista:</span>
                 <strong id="wz-review-count" style="font-size:0.95rem; color:#34d399;">0</strong>
+              </div>
+              <div
+                style="display:flex; justify-content:space-between; border-bottom:1px solid rgba(255, 255, 255, 0.05); padding-bottom:0.5rem;">
+                <span style="color:var(--text-muted); font-size:0.85rem;">Quantidade a Enviar por Lote:</span>
+                <strong id="wz-review-batch-limit" style="font-size:0.9rem; color:#38bdf8;">-</strong>
+              </div>
+              <div
+                style="display:flex; justify-content:space-between; border-bottom:1px solid rgba(255, 255, 255, 0.05); padding-bottom:0.5rem;">
+                <span style="color:var(--text-muted); font-size:0.85rem;">Horário Comercial Permitido:</span>
+                <strong id="wz-review-time-window" style="font-size:0.88rem; color:#fbbf24;">09:00 às 18:00</strong>
               </div>
               <div style="display:flex; justify-content:space-between;">
                 <span style="color:var(--text-muted); font-size:0.85rem;">Etapas da Régua:</span>
@@ -1978,6 +2031,25 @@
       </div>
 
       <div class="message-steps-accordion" style="gap:0.9rem;">
+        <!-- Limite de Lote e Horário Comercial -->
+        <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:0.75rem; background:rgba(14, 165, 233, 0.06); border:1px solid rgba(14, 165, 233, 0.2); border-radius:var(--radius-sm); padding:0.75rem;">
+          <div>
+            <label for="edit-camp-batch-limit" style="font-size:0.75rem; font-weight:600; color:var(--text-main); display:block; margin-bottom:0.25rem;">Qtd. por Lote *</label>
+            <input type="number" id="edit-camp-batch-limit" min="1" max="500"
+              style="width:100%; padding:0.45rem 0.6rem; font-size:0.84rem; background:rgba(0,0,0,0.35); border:1px solid var(--border-color); border-radius:6px; color:var(--text-main); outline:none;">
+          </div>
+          <div>
+            <label for="edit-camp-time-start" style="font-size:0.75rem; font-weight:600; color:var(--text-main); display:block; margin-bottom:0.25rem;">Horário Início *</label>
+            <input type="time" id="edit-camp-time-start" value="09:00"
+              style="width:100%; padding:0.45rem 0.6rem; font-size:0.84rem; background:rgba(0,0,0,0.35); border:1px solid var(--border-color); border-radius:6px; color:var(--text-main); outline:none;">
+          </div>
+          <div>
+            <label for="edit-camp-time-end" style="font-size:0.75rem; font-weight:600; color:var(--text-main); display:block; margin-bottom:0.25rem;">Horário Fim *</label>
+            <input type="time" id="edit-camp-time-end" value="18:00"
+              style="width:100%; padding:0.45rem 0.6rem; font-size:0.84rem; background:rgba(0,0,0,0.35); border:1px solid var(--border-color); border-radius:6px; color:var(--text-main); outline:none;">
+          </div>
+        </div>
+
         <!-- 1ª Mensagem -->
         <div class="message-step-box">
           <div class="message-step-header">
@@ -2170,8 +2242,8 @@
   </div>
 
   <script>
-    window.APP_VERSION = '1.1.6';
-    console.log('%c C7 Contempla V 1.1.6 iniciado ', 'background: #2563eb; color: #fff; font-weight: bold; border-radius: 4px; padding: 2px 6px;');
+    window.APP_VERSION = '1.1.7';
+    console.log('%c C7 Contempla V 1.1.7 iniciado ', 'background: #2563eb; color: #fff; font-weight: bold; border-radius: 4px; padding: 2px 6px;');
 
     function toggleSidebarMobile(open) {
       var sidebar = document.getElementById('app-sidebar');
@@ -2256,7 +2328,7 @@
       }
     }
   </script>
-  <script type="module" src="app.js?v=20261207_v124"></script>
+  <script type="module" src="app.js?v=20261207_v125"></script>
 </body>
 
 </html>

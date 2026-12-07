@@ -757,10 +757,51 @@ function cancelPendingSchedulesForPhone(instanceName, rawPhone) {
   }
 }
 
+// Verifica se o horário atual em Brasília (America/Sao_Paulo) está dentro do intervalo [windowStart, windowEnd]
+function getBrazilMinutesNow() {
+  const fmt = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'America/Sao_Paulo',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false
+  });
+  const [hStr, mStr] = fmt.format(new Date()).split(':');
+  return (parseInt(hStr, 10) * 60) + parseInt(mStr, 10);
+}
+
+function parseHmToMinutes(hm, fallbackMin) {
+  if (!hm || typeof hm !== 'string' || !hm.includes(':')) return fallbackMin;
+  const [h, m] = hm.split(':').map(n => parseInt(n, 10));
+  if (isNaN(h) || isNaN(m)) return fallbackMin;
+  return (h * 60) + m;
+}
+
+function isWithinBrazilWindow(windowStart, windowEnd) {
+  if (!windowStart || !windowEnd) return true;
+  const nowMin = getBrazilMinutesNow();
+  const startMin = parseHmToMinutes(windowStart, 9 * 60);
+  const endMin = parseHmToMinutes(windowEnd, 18 * 60);
+  if (endMin <= startMin) return true;
+  return nowMin >= startMin && nowMin < endMin;
+}
+
+function getNextBrazilWindowMs(windowStart, windowEnd, staggerIdx = 0) {
+  const nowMin = getBrazilMinutesNow();
+  const startMin = parseHmToMinutes(windowStart, 9 * 60);
+  const endMin = parseHmToMinutes(windowEnd, 18 * 60);
+  let waitMinutes = 0;
+  if (nowMin < startMin) {
+    waitMinutes = startMin - nowMin;
+  } else if (nowMin >= endMin) {
+    waitMinutes = (24 * 60 - nowMin) + startMin;
+  }
+  return Date.now() + (waitMinutes * 60 * 1000) + (staggerIdx * 25000);
+}
+
 // Agendar ou atualizar follow-ups (2ª e 3ª mensagens) de uma campanha
 app.post('/campaign/schedule/:instance', (req, res) => {
   const { instance } = req.params;
-  const { campaignId, campaignName, items } = req.body || {};
+  const { campaignId, campaignName, items, windowStart, windowEnd } = req.body || {};
 
   if (!campaignId || !Array.isArray(items)) {
     return res.status(400).json({ error: 'Parâmetros "campaignId" e "items" são obrigatórios.' });
@@ -804,6 +845,8 @@ app.post('/campaign/schedule/:instance', (req, res) => {
       step: item.step || '2ª Mensagem',
       text: cleanText,
       sendAt: sendAtMs,
+      windowStart: item.windowStart || windowStart || '09:00',
+      windowEnd: item.windowEnd || windowEnd || '18:00',
       paused: Boolean(item.paused),
       status: 'pending',
       createdAt: now
@@ -891,7 +934,14 @@ setInterval(async () => {
       if (!inst || inst.status !== 'open' || !inst.sock) continue;
 
       let changed = false;
+      let deferredIdx = 0;
       for (const job of dueJobs) {
+        // Respeita estritamente o horário comercial configurado (fuso de Brasília)
+        if (job.windowStart && job.windowEnd && !isWithinBrazilWindow(job.windowStart, job.windowEnd)) {
+          job.sendAt = getNextBrazilWindowMs(job.windowStart, job.windowEnd, deferredIdx++);
+          changed = true;
+          continue;
+        }
         try {
           const sent = await enqueueInstanceSend(instanceName, async () => {
             let targetJid = `${job.phone}@s.whatsapp.net`;

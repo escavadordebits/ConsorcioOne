@@ -1427,6 +1427,21 @@ const initApp = () => {
     if (elEnv) elEnv.textContent = countEnv;
     if (elPend) elPend.textContent = countPend;
 
+    // Mostra botão "Enviar Próximo Lote" somente quando ainda existem prospects Pendentes na campanha
+    const btnNextBatch = document.getElementById('btn-dispatch-next-batch');
+    const btnNextBatchText = document.getElementById('btn-next-batch-text');
+    if (btnNextBatch) {
+      if (countPend > 0) {
+        const loteSize = Math.min(countPend, Number(activeCamp.batchLimit) || countPend);
+        btnNextBatch.style.display = 'inline-flex';
+        if (btnNextBatchText) {
+          btnNextBatchText.textContent = `Enviar Lote (${loteSize} de ${countPend} pend.)`;
+        }
+      } else {
+        btnNextBatch.style.display = 'none';
+      }
+    }
+
     let filtered = prospects;
     if (prospectsFilterStatus === 'RESPONDIDOS') {
       filtered = filtered.filter(p => p.status === 'Respondeu');
@@ -1522,6 +1537,31 @@ const initApp = () => {
     });
   }
 
+  // Disparar manualmente o próximo lote de contatos pendentes (nunca reenvia para quem já recebeu)
+  window.dispararProximoLoteCampanha = () => {
+    const activeCamp = getActiveCampanha();
+    if (!activeCamp) return;
+    const pendentes = (activeCamp.prospects || []).filter(p => p.status === 'Pendente' && !p.sentAt1);
+    if (pendentes.length === 0) {
+      alert('Todos os contatos desta campanha já receberam a mensagem. Para enviar novamente aos mesmos números, crie uma nova campanha.');
+      return;
+    }
+    const lote = Math.min(pendentes.length, Number(activeCamp.batchLimit) || pendentes.length);
+    const startH = activeCamp.timeStart || '09:00';
+    const endH = activeCamp.timeEnd || '18:00';
+    const confirmou = confirm(
+      `Disparar próximo lote da campanha "${activeCamp.nome}"?\n\n` +
+      `• Quantidade neste lote: ${lote} contato(s) pendente(s)\n` +
+      `• Horário permitido: ${startH} às ${endH}\n` +
+      `• Contatos que já receberam nesta campanha NÃO serão reenviados.`
+    );
+    if (!confirmou) return;
+    activeCamp.status = 'ATIVA';
+    saveCampanhasData();
+    renderCampanhas();
+    triggerCampaignDispatch(activeCamp);
+  };
+
   // Modal de Edição das Mensagens e Intervalos de uma Campanha já criada
   window.openEditarCampanhaMsgsModal = () => {
     const activeCamp = getActiveCampanha();
@@ -1536,15 +1576,21 @@ const initApp = () => {
     const msg3El = document.getElementById('edit-camp-msg-3');
     const delay2El = document.getElementById('edit-camp-delay-2');
     const delay3El = document.getElementById('edit-camp-delay-3');
+    const batchEl = document.getElementById('edit-camp-batch-limit');
+    const timeStartEl = document.getElementById('edit-camp-time-start');
+    const timeEndEl = document.getElementById('edit-camp-time-end');
 
     if (subtitleEl) {
-      subtitleEl.textContent = `Campanha: "${activeCamp.nome}" • Atualiza os textos e reagenda automaticamente a 2ª e 3ª mensagens no Railway.`;
+      subtitleEl.textContent = `Campanha: "${activeCamp.nome}" • Atualiza textos, limite de lote e horário comercial no Railway.`;
     }
     if (msg1El) msg1El.value = activeCamp.mensagem1 || '';
     if (msg2El) msg2El.value = activeCamp.mensagem2 || '';
     if (msg3El) msg3El.value = activeCamp.mensagem3 || '';
     if (delay2El) delay2El.value = String(activeCamp.delay2Minutes || 1440);
     if (delay3El) delay3El.value = String(activeCamp.delay3Minutes || 2880);
+    if (batchEl) batchEl.value = String(activeCamp.batchLimit || 25);
+    if (timeStartEl) timeStartEl.value = activeCamp.timeStart || '09:00';
+    if (timeEndEl) timeEndEl.value = activeCamp.timeEnd || '18:00';
 
     const modal = document.getElementById('modal-editar-campanha-msgs');
     if (modal) modal.classList.add('active');
@@ -1565,16 +1611,31 @@ const initApp = () => {
     const msg3El = document.getElementById('edit-camp-msg-3');
     const delay2El = document.getElementById('edit-camp-delay-2');
     const delay3El = document.getElementById('edit-camp-delay-3');
+    const batchEl = document.getElementById('edit-camp-batch-limit');
+    const timeStartEl = document.getElementById('edit-camp-time-start');
+    const timeEndEl = document.getElementById('edit-camp-time-end');
 
     const newMsg1 = (msg1El?.value || '').trim();
     const newMsg2 = (msg2El?.value || '').trim();
     const newMsg3 = (msg3El?.value || '').trim();
     const newDelay2 = Number(delay2El?.value) || 1440;
     const newDelay3 = Number(delay3El?.value) || 2880;
+    const newBatchLimit = parseInt(batchEl?.value || '0', 10);
+    const newTimeStart = (timeStartEl?.value || '').trim();
+    const newTimeEnd = (timeEndEl?.value || '').trim();
 
     if (!newMsg1) {
       alert('A 1ª Mensagem não pode ficar vazia.');
       if (msg1El) msg1El.focus();
+      return;
+    }
+    if (!newBatchLimit || newBatchLimit < 1) {
+      alert('Informe uma quantidade válida por lote (mínimo 1).');
+      if (batchEl) batchEl.focus();
+      return;
+    }
+    if (!newTimeStart || !newTimeEnd || newTimeStart >= newTimeEnd) {
+      alert('Informe um intervalo de horário válido (Horário Início deve ser menor que Horário Fim).');
       return;
     }
 
@@ -1589,18 +1650,21 @@ const initApp = () => {
       activeCamp.mensagem3 = newMsg3;
       activeCamp.delay2Minutes = newDelay2;
       activeCamp.delay3Minutes = newDelay3;
+      activeCamp.batchLimit = newBatchLimit;
+      activeCamp.timeStart = newTimeStart;
+      activeCamp.timeEnd = newTimeEnd;
       saveCampanhasData();
 
-      // Reagenda a 2ª e 3ª mensagens no Railway com os novos textos e tempos para quem ainda não respondeu
+      // Reagenda a 2ª e 3ª mensagens no Railway com os novos textos e horários
       const scheduledRes = await scheduleCampaignFollowUpsOnServer(activeCamp);
       closeEditarCampanhaMsgsModal();
       renderCampanhas();
 
       const scheduledCount = scheduledRes?.scheduled ?? 0;
       alert(
-        `✓ Mensagens da campanha "${activeCamp.nome}" atualizadas com sucesso!\n\n` +
-        `• Novos textos salvos (1ª, 2ª e 3ª mensagens).\n` +
-        `• ${scheduledCount} follow-up(s) pendente(s) atualizado(s) no agendador do servidor (Railway).`
+        `✓ Campanha "${activeCamp.nome}" atualizada com sucesso!\n\n` +
+        `• Limite por lote: ${newBatchLimit} contato(s) | Horário: ${newTimeStart} às ${newTimeEnd}\n` +
+        `• ${scheduledCount} follow-up(s) pendente(s) atualizado(s) no servidor (Railway).`
       );
     } finally {
       if (btnSave) {
@@ -1745,6 +1809,25 @@ const initApp = () => {
     { nome: 'Vanessa', whatsapp: '+55 (21) 98663-2289', valor: 0 }
   ];
 
+  window.updateBatchRiskIndicator = (val) => {
+    const badge = document.getElementById('wz-batch-risk-badge');
+    if (!badge) return;
+    const qty = parseInt(val, 10);
+    if (!qty || qty < 1) {
+      badge.style.color = '#94a3b8';
+      badge.innerHTML = 'Campo obrigatório: informe quantos contatos deseja enviar por lote.';
+    } else if (qty <= 25) {
+      badge.style.color = '#34d399';
+      badge.innerHTML = `🟢 <strong>Risco Baixo (${qty} envios):</strong> Ideal para proteger o número contra restrições da Meta.`;
+    } else if (qty <= 45) {
+      badge.style.color = '#fbbf24';
+      badge.innerHTML = `🟡 <strong>Risco Moderado (${qty} envios):</strong> Recomendado apenas para números já aquecidos.`;
+    } else {
+      badge.style.color = '#f87171';
+      badge.innerHTML = `🔴 <strong>Alto Risco de Banimento (${qty} envios):</strong> Acima de 45 contatos frios por lote pode gerar bloqueio temporário de 24h pela Meta.`;
+    }
+  };
+
   const openCriarCampanhaModal = () => {
     wzCurrentStep = 1;
     wzSelectedSource = 'CSV';
@@ -1753,6 +1836,15 @@ const initApp = () => {
 
     const inputNome = document.getElementById('wz-input-nome');
     if (inputNome) inputNome.value = '';
+
+    const inputBatch = document.getElementById('wz-input-batch-limit');
+    if (inputBatch) inputBatch.value = '';
+    updateBatchRiskIndicator('');
+
+    const inputTimeStart = document.getElementById('wz-input-time-start');
+    if (inputTimeStart) inputTimeStart.value = '09:00';
+    const inputTimeEnd = document.getElementById('wz-input-time-end');
+    if (inputTimeEnd) inputTimeEnd.value = '18:00';
 
     const statusCsv = document.getElementById('wz-csv-status-text');
     if (statusCsv) {
@@ -2328,16 +2420,66 @@ const initApp = () => {
         count = getFilteredCrmLeads().length;
       }
       if (revCount) revCount.textContent = `${count} contatos`;
+
+      const batchLimitVal = parseInt(document.getElementById('wz-input-batch-limit')?.value || '0', 10);
+      const revBatch = document.getElementById('wz-review-batch-limit');
+      if (revBatch) {
+        const sendingNow = batchLimitVal > 0 ? Math.min(count, batchLimitVal) : count;
+        revBatch.textContent = `${sendingNow} envio(s) neste lote (máx. ${batchLimitVal || '-'})`;
+      }
+      const revWindow = document.getElementById('wz-review-time-window');
+      if (revWindow) {
+        const tStart = document.getElementById('wz-input-time-start')?.value || '09:00';
+        const tEnd = document.getElementById('wz-input-time-end')?.value || '18:00';
+        revWindow.textContent = `${tStart} às ${tEnd} (Brasília)`;
+      }
     }
   };
 
   window.wizardStepNext = () => {
     if (wzCurrentStep === 1) {
       const nomeInput = document.getElementById('wz-input-nome');
+      const batchInput = document.getElementById('wz-input-batch-limit');
+      const timeStartInput = document.getElementById('wz-input-time-start');
+      const timeEndInput = document.getElementById('wz-input-time-end');
+
       if (!nomeInput || !nomeInput.value.trim()) {
         alert('Por favor, informe o nome da campanha.');
         if (nomeInput) nomeInput.focus();
         return;
+      }
+
+      const batchQty = parseInt(batchInput?.value || '', 10);
+      if (!batchQty || batchQty < 1) {
+        alert('Campo obrigatório: informe a quantidade de mensagens a serem enviadas por lote (ex: 20).');
+        if (batchInput) batchInput.focus();
+        return;
+      }
+
+      const tStart = (timeStartInput?.value || '').trim();
+      const tEnd = (timeEndInput?.value || '').trim();
+      if (!tStart || !tEnd) {
+        alert('Campo obrigatório: informe o intervalo de horário comercial (início e fim).');
+        if (!tStart && timeStartInput) timeStartInput.focus();
+        else if (timeEndInput) timeEndInput.focus();
+        return;
+      }
+      if (tStart >= tEnd) {
+        alert('O horário inicial deve ser anterior ao horário final (ex: 09:00 até 18:00).');
+        if (timeStartInput) timeStartInput.focus();
+        return;
+      }
+
+      if (batchQty > 45) {
+        const confirmHigh = confirm(
+          `⚠️ Alerta de Risco de Banimento:\n\n` +
+          `Você definiu ${batchQty} mensagens por lote. Para contatos frios, envios acima de 45 mensagens podem acionar a restrição de 24h da Meta.\n\n` +
+          `Deseja continuar mesmo assim com ${batchQty} envios por lote?`
+        );
+        if (!confirmHigh) {
+          if (batchInput) batchInput.focus();
+          return;
+        }
       }
     }
     if (wzCurrentStep === 2 && wzSelectedSource === 'PRINT') {
@@ -2925,8 +3067,52 @@ const initApp = () => {
     return sanitizePortugueseEncoding(msg).trim();
   };
 
-  // --- COMUNICAÇÃO COM O AGENDADOR REAL DE FOLLOW-UP (24H / 48H) NO SERVIDOR (RAILWAY) ---
-  const scheduleCampaignFollowUpsOnServer = async (camp) => {
+  // --- CONTROLE DE HORÁRIO COMERCIAL (BRASÍLIA) & AGENDADOR DE FOLLOW-UP NO SERVIDOR (RAILWAY) ---
+  const parseHmToMinutes = (hm, fallbackMin) => {
+    if (!hm || typeof hm !== 'string' || !hm.includes(':')) return fallbackMin;
+    const [h, m] = hm.split(':').map(n => parseInt(n, 10));
+    if (isNaN(h) || isNaN(m)) return fallbackMin;
+    return (h * 60) + m;
+  };
+
+  const getBrazilMinutesNow = () => {
+    try {
+      const fmt = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'America/Sao_Paulo',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+      });
+      const [hStr, mStr] = fmt.format(new Date()).split(':');
+      return (parseInt(hStr, 10) * 60) + parseInt(mStr, 10);
+    } catch (e) {
+      const d = new Date();
+      return (d.getHours() * 60) + d.getMinutes();
+    }
+  };
+
+  const isWithinBusinessWindow = (timeStart, timeEnd) => {
+    const startMin = parseHmToMinutes(timeStart || '09:00', 9 * 60);
+    const endMin = parseHmToMinutes(timeEnd || '18:00', 18 * 60);
+    if (endMin <= startMin) return true;
+    const nowMin = getBrazilMinutesNow();
+    return nowMin >= startMin && nowMin < endMin;
+  };
+
+  const getNextBusinessWindowTimestamp = (timeStart, timeEnd) => {
+    const startMin = parseHmToMinutes(timeStart || '09:00', 9 * 60);
+    const endMin = parseHmToMinutes(timeEnd || '18:00', 18 * 60);
+    const nowMin = getBrazilMinutesNow();
+    let waitMinutes = 0;
+    if (nowMin < startMin) {
+      waitMinutes = startMin - nowMin;
+    } else if (nowMin >= endMin) {
+      waitMinutes = (24 * 60 - nowMin) + startMin;
+    }
+    return Date.now() + (waitMinutes * 60 * 1000);
+  };
+
+  const scheduleCampaignFollowUpsOnServer = async (camp, deferredFirstBatch = []) => {
     if (!camp || !camp.prospects || camp.prospects.length === 0) return { scheduled: 0 };
     const cfg = getWhatsAppConfig();
     const instance = (cfg.instance || 'c7contempla').trim();
@@ -2935,22 +3121,47 @@ const initApp = () => {
 
     const delay2Min = Number(camp.delay2Minutes) || 1440; // 24h padrão
     const delay3Min = Number(camp.delay3Minutes) || 2880; // 48h padrão
+    const windowStart = camp.timeStart || '09:00';
+    const windowEnd = camp.timeEnd || '18:00';
+    const msg1Tpl = (camp.mensagem1 || '').trim();
     const msg2Tpl = (camp.mensagem2 || '').trim();
     const msg3Tpl = (camp.mensagem3 || '').trim();
 
+    const deferredIds = new Set((deferredFirstBatch || []).map(p => p.id || p.whatsapp));
+    const nextWindowBase = getNextBusinessWindowTimestamp(windowStart, windowEnd);
+
     const items = [];
-    const now = Date.now();
     let scheduleOffsetIdx = 0;
 
     camp.prospects.forEach(p => {
-      // Não agenda follow-up para quem já respondeu ou foi convertido
+      // Não agenda para quem já respondeu ou foi convertido
       if (p.status === 'Respondeu' || p.status === 'Convertido') return;
 
-      const baseTime = Number(p.sentAt1) || now;
+      const isDeferredFirst = deferredIds.has(p.id || p.whatsapp) && !p.sentAt1;
+      // Só agenda follow-ups (2ª/3ª) para quem já recebeu a 1ª mensagem ou está no lote agendado atual
+      if (!p.sentAt1 && !isDeferredFirst) return;
+
       const staggerMs = scheduleOffsetIdx * (22000 + Math.floor(Math.random() * 15000));
       const fullPhone = formatExtractedPhone(p.whatsapp) || p.whatsapp;
       const digits = String(fullPhone || '').replace(/\D/g, '');
       if (digits.length < 10) return;
+
+      const baseTime = isDeferredFirst ? (nextWindowBase + staggerMs) : Number(p.sentAt1);
+
+      if (isDeferredFirst && msg1Tpl) {
+        items.push({
+          prospectId: p.id || '',
+          nome: p.nome || 'Cliente',
+          phone: digits,
+          formattedPhone: fullPhone,
+          step: '1ª Mensagem',
+          text: formatCampaignMessage(msg1Tpl, p, camp),
+          sendAt: baseTime,
+          windowStart,
+          windowEnd,
+          paused: camp.status !== 'ATIVA'
+        });
+      }
 
       if (msg2Tpl && !p.sentAt2) {
         items.push({
@@ -2960,7 +3171,9 @@ const initApp = () => {
           formattedPhone: fullPhone,
           step: '2ª Mensagem',
           text: formatCampaignMessage(msg2Tpl, p, camp),
-          sendAt: baseTime + (delay2Min * 60 * 1000) + staggerMs,
+          sendAt: baseTime + (delay2Min * 60 * 1000) + (isDeferredFirst ? 0 : staggerMs),
+          windowStart,
+          windowEnd,
           paused: camp.status !== 'ATIVA'
         });
       }
@@ -2973,12 +3186,16 @@ const initApp = () => {
           formattedPhone: fullPhone,
           step: '3ª Mensagem',
           text: formatCampaignMessage(msg3Tpl, p, camp),
-          sendAt: baseTime + (delay3Min * 60 * 1000) + staggerMs,
+          sendAt: baseTime + (delay3Min * 60 * 1000) + (isDeferredFirst ? 0 : staggerMs),
+          windowStart,
+          windowEnd,
           paused: camp.status !== 'ATIVA'
         });
       }
       scheduleOffsetIdx++;
     });
+
+    if (items.length === 0) return { scheduled: 0 };
 
     try {
       const { resp } = await fetchWithEvolutionFallback(
@@ -2993,6 +3210,8 @@ const initApp = () => {
           body: JSON.stringify({
             campaignId: camp.id,
             campaignName: camp.nome,
+            windowStart,
+            windowEnd,
             items
           })
         },
@@ -3059,8 +3278,15 @@ const initApp = () => {
     if (!camp || camp.status !== 'ATIVA' || !camp.prospects || camp.prospects.length === 0) return;
     if (activeCampaignDispatchLocks.has(camp.id)) return;
 
-    const pendentes = camp.prospects.filter(p => p.status === 'Pendente');
-    if (pendentes.length === 0) return;
+    // Nunca reenvia para quem já recebeu nesta campanha (somente Pendente sem sentAt1)
+    const todosPendentes = camp.prospects.filter(p => p.status === 'Pendente' && !p.sentAt1);
+    if (todosPendentes.length === 0) return;
+
+    // Respeita estritamente a quantidade de mensagens definida para este lote (ex: 20 de 100)
+    const batchLimit = Math.max(1, parseInt(camp.batchLimit || todosPendentes.length, 10));
+    const pendentes = todosPendentes.slice(0, batchLimit);
+    const windowStart = camp.timeStart || '09:00';
+    const windowEnd = camp.timeEnd || '18:00';
 
     activeCampaignDispatchLocks.add(camp.id);
 
@@ -3075,9 +3301,23 @@ const initApp = () => {
         }, 500);
       }
 
+      // Se estiver fora do horário comercial permitido, agenda o lote no Railway para o próximo horário permitido
+      if (!isWithinBusinessWindow(windowStart, windowEnd)) {
+        if (isApiActive) {
+          await scheduleCampaignFollowUpsOnServer(camp, pendentes);
+          alert(
+            `⏰ Fora do horário comercial permitido (${windowStart} às ${windowEnd}).\n\n` +
+            `Os ${pendentes.length} contato(s) deste lote foram agendados automaticamente no servidor (Railway) e serão enviados a partir das ${windowStart}.`
+          );
+        } else {
+          alert(`⏰ Fora do horário comercial permitido (${windowStart} às ${windowEnd}). O disparo iniciará somente dentro deste horário.`);
+        }
+        return;
+      }
+
       const templateMsg1 = (camp.mensagem1 || 'Olá {nome}, tudo bem? Sou especialista da C7 Contempla. Vi seu interesse em uma cota de {categoria} no valor de R$ {credito}. Posso te apresentar opções sem juros?').trim();
       const { minSec, maxSec } = getAntiBanIntervalRange();
-      console.log(`[Anti-Ban] Iniciando campanha "${camp.nome}" com ${pendentes.length} contato(s) • Intervalo: ${minSec}-${maxSec}s • Pausa de 3-5 min a cada 10 envios.`);
+      console.log(`[Anti-Ban] Iniciando lote de ${pendentes.length} contato(s) (de ${todosPendentes.length} pendentes) • Horário: ${windowStart}-${windowEnd} • Intervalo: ${minSec}-${maxSec}s.`);
 
       let sentInBatch = 0;
 
@@ -3086,6 +3326,19 @@ const initApp = () => {
 
         // Cancela se a campanha foi pausada ou excluída
         if (camp.status !== 'ATIVA' || !campanhasData.some(c => c.id === camp.id)) break;
+
+        // Verifica horário comercial antes de cada envio (se passou do horário fim durante a fila, agenda o restante do lote)
+        if (!isWithinBusinessWindow(windowStart, windowEnd)) {
+          const remainingOfBatch = pendentes.slice(idx);
+          if (isApiActive && remainingOfBatch.length > 0) {
+            await scheduleCampaignFollowUpsOnServer(camp, remainingOfBatch);
+          }
+          alert(
+            `⏰ Limite de horário (${windowEnd}) atingido durante o lote.\n\n` +
+            `Os ${remainingOfBatch.length} contato(s) restante(s) deste lote foram agendados para continuar automaticamente às ${windowStart}.`
+          );
+          break;
+        }
 
         // Pausa entre envios respeitando o intervalo Anti-Ban configurado (15-30s, 30-60s ou 5-15s)
         if (idx > 0) {
@@ -3102,8 +3355,15 @@ const initApp = () => {
           await sleepMs(1200);
         }
 
-        // Revalida após a espera caso o usuário tenha pausado ou excluído a campanha
+        // Revalida após a espera caso o usuário tenha pausado, excluído ou saído do horário comercial
         if (camp.status !== 'ATIVA' || !campanhasData.some(c => c.id === camp.id)) break;
+        if (!isWithinBusinessWindow(windowStart, windowEnd)) {
+          const remainingOfBatch = pendentes.slice(idx);
+          if (isApiActive && remainingOfBatch.length > 0) {
+            await scheduleCampaignFollowUpsOnServer(camp, remainingOfBatch);
+          }
+          break;
+        }
 
         // Saneia nome e telefone caso tenha vindo no formato legado "nome;telefone;valor"
         if (p.nome && p.nome.includes(';')) {
@@ -3222,8 +3482,15 @@ const initApp = () => {
   window.concluirCriacaoCampanha = () => {
     const inputNome = document.getElementById('wz-input-nome');
     const selectCat = document.getElementById('wz-select-categoria');
+    const batchInput = document.getElementById('wz-input-batch-limit');
+    const timeStartInput = document.getElementById('wz-input-time-start');
+    const timeEndInput = document.getElementById('wz-input-time-end');
+
     const nome = inputNome ? inputNome.value.trim() : 'Nova Campanha';
     const segmento = selectCat ? selectCat.value : 'IMOVEL';
+    const batchLimit = Math.max(1, parseInt(batchInput?.value || '20', 10));
+    const timeStart = (timeStartInput?.value || '09:00').trim();
+    const timeEnd = (timeEndInput?.value || '18:00').trim();
 
     // Captura as mensagens e os tempos de espera configurados no Passo 3 do assistente
     const msg1Input = document.getElementById('wz-msg-1');
@@ -3282,6 +3549,9 @@ const initApp = () => {
       mensagem3: mensagem3,
       delay2Minutes: delay2Minutes,
       delay3Minutes: delay3Minutes,
+      batchLimit: batchLimit,
+      timeStart: timeStart,
+      timeEnd: timeEnd,
       disparos: prospects.length,
       entregues: 0,
       respostas: 0,
@@ -3296,10 +3566,16 @@ const initApp = () => {
     closeCriarCampanhaModal();
     switchAppView('campanhas');
 
-    // Inicia os disparos da mensagem inicial da campanha
+    // Inicia os disparos do primeiro lote da campanha respeitando limite e horário comercial
+    const loteInicial = Math.min(prospects.length, batchLimit);
     triggerCampaignDispatch(newCamp);
 
-    alert(`Campanha "${nome}" criada com sucesso! 1ª Mensagem configurada e disparos iniciados.`);
+    alert(
+      `Campanha "${nome}" criada com sucesso!\n\n` +
+      `• Lista total: ${prospects.length} contato(s)\n` +
+      `• Lote configurado: ${loteInicial} envio(s) agora\n` +
+      `• Horário permitido: ${timeStart} às ${timeEnd}`
+    );
   };
 
   // --- CAIXA DE ENTRADA (INBOX WHATSAPP - PÁGINAS 1 E 2 DO PDF) ---
@@ -4028,7 +4304,14 @@ const initApp = () => {
         if (camp) {
           (camp.prospects || []).forEach(p => {
             if (getBrPhoneCore(p.whatsapp) === jobCore) {
-              if (job.step === '2ª Mensagem' && !p.sentAt2) {
+              if (job.step === '1ª Mensagem' && !p.sentAt1) {
+                p.sentAt1 = job.sentAt || Date.now();
+                p.etapa = '1ª Mensagem';
+                if (p.status === 'Pendente') p.status = 'Entregue';
+                p.data = job.sentHora || p.data;
+                camp.entregues = Math.min(camp.disparos || camp.prospects.length, (camp.entregues || 0) + 1);
+                campChanged = true;
+              } else if (job.step === '2ª Mensagem' && !p.sentAt2) {
                 p.sentAt2 = job.sentAt || Date.now();
                 p.etapa = '2ª Mensagem';
                 p.data = job.sentHora || p.data;
@@ -4043,8 +4326,24 @@ const initApp = () => {
           });
         }
 
-        // 2. Adiciona o balão da 2ª / 3ª mensagem enviada na conversa da Caixa de Entrada
-        const conv = conversasData.find(c => getBrPhoneCore(c.whatsapp) === jobCore);
+        // 2. Adiciona o balão da mensagem enviada na conversa da Caixa de Entrada (cria conversa se ainda não existir)
+        let conv = conversasData.find(c => getBrPhoneCore(c.whatsapp) === jobCore);
+        if (!conv && job.step === '1ª Mensagem') {
+          const cleanNome = job.nome || 'Cliente';
+          const parts = cleanNome.split(' ').filter(Boolean);
+          const initials = (parts.length > 1 ? (parts[0][0] + parts[1][0]) : cleanNome.substring(0, 2)).toUpperCase();
+          conv = {
+            id: `conv-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+            nome: cleanNome,
+            whatsapp: job.formattedPhone || job.phone,
+            campanha: job.campaignName || 'Campanha WhatsApp',
+            avatar: initials || 'CL',
+            online: true,
+            naoLida: false,
+            mensagens: []
+          };
+          conversasData.unshift(conv);
+        }
         if (conv) {
           const alreadyInConv = (conv.mensagens || []).some(m => m.id === syncId || m.waMsgId === syncId);
           if (!alreadyInConv) {
