@@ -523,6 +523,27 @@ function enqueueInstanceSend(instanceName, taskFn) {
   return next;
 }
 
+// Simula presença humana ("Digitando...") antes de enviar mensagem para reduzir risco de bloqueio anti-spam da Meta
+async function sendWithHumanPresence(inst, targetJid, text, digits) {
+  try {
+    await inst.sock.presenceSubscribe(targetJid);
+    await inst.sock.sendPresenceUpdate('composing', targetJid);
+    const typingMs = 2200 + Math.floor(Math.random() * 2000);
+    await new Promise(r => setTimeout(r, typingMs));
+    await inst.sock.sendPresenceUpdate('paused', targetJid);
+  } catch (e) {
+    // Nunca impede o envio se a atualização de presença falhar
+  }
+
+  const sent = await inst.sock.sendMessage(targetJid, { text });
+  if (sent?.key?.id) {
+    inst.apiSentMsgIds.add(sent.key.id);
+    inst.sentMsgIdToPhone[sent.key.id] = digits;
+  }
+  inst.lastMessagedPhone = digits;
+  return sent;
+}
+
 // 4. Enviar Mensagem de Texto (Compatível com Evolution API)
 app.post('/message/sendText/:instance', async (req, res) => {
   const { instance } = req.params;
@@ -570,12 +591,7 @@ app.post('/message/sendText/:instance', async (req, res) => {
         // Fallback para targetJid padrão se o lookup rápido demorar
       }
 
-      const sent = await inst.sock.sendMessage(targetJid, { text });
-      if (sent?.key?.id) {
-        inst.apiSentMsgIds.add(sent.key.id);
-        inst.sentMsgIdToPhone[sent.key.id] = digits;
-      }
-      inst.lastMessagedPhone = digits;
+      const sent = await sendWithHumanPresence(inst, targetJid, text, digits);
       console.log(`[${instance}] ✓ Mensagem enviada para ${targetJid}`);
       return sent;
     });
@@ -863,12 +879,7 @@ setInterval(async () => {
               }
             } catch (e) {}
 
-            const resMsg = await inst.sock.sendMessage(targetJid, { text: job.text });
-            if (resMsg?.key?.id) {
-              inst.apiSentMsgIds.add(resMsg.key.id);
-              inst.sentMsgIdToPhone[resMsg.key.id] = job.phone;
-            }
-            inst.lastMessagedPhone = job.phone;
+            const resMsg = await sendWithHumanPresence(inst, targetJid, job.text, job.phone);
             return resMsg;
           });
 

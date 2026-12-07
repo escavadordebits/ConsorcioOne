@@ -1820,9 +1820,27 @@ const initApp = () => {
       apiUrl: defaultUrl,
       instance: 'c7contempla',
       apiKey: 'c7contempla_secret_key',
+      antibanInterval: '15-30',
       connected: false,
       number: ''
     };
+  };
+
+  const getAntiBanIntervalRange = () => {
+    const selectEl = document.getElementById('select-antiban-interval');
+    const cfg = getWhatsAppConfig();
+    const raw = (selectEl?.value || cfg.antibanInterval || '15-30').trim();
+    const parts = raw.split('-').map(n => parseInt(n, 10)).filter(n => !isNaN(n) && n > 0);
+    if (parts.length === 2 && parts[1] >= parts[0]) {
+      return { minSec: parts[0], maxSec: parts[1], key: raw };
+    }
+    return { minSec: 15, maxSec: 30, key: '15-30' };
+  };
+
+  const getAntiBanDelayMs = () => {
+    const { minSec, maxSec } = getAntiBanIntervalRange();
+    const sec = minSec + Math.random() * (maxSec - minSec);
+    return Math.round(sec * 1000);
   };
 
   const saveWhatsAppConfig = (cfg) => {
@@ -1963,10 +1981,12 @@ const initApp = () => {
     const inputUrl = document.getElementById('wa-input-api-url');
     const inputInst = document.getElementById('wa-input-instance');
     const inputKey = document.getElementById('wa-input-apikey');
+    const selectAntiBan = document.getElementById('select-antiban-interval');
 
     if (inputUrl) inputUrl.value = cfg.apiUrl || DEFAULT_LOCAL_GATEWAY;
     if (inputInst) inputInst.value = cfg.instance || 'c7contempla';
     if (inputKey) inputKey.value = cfg.apiKey || 'c7contempla_secret_key';
+    if (selectAntiBan && cfg.antibanInterval) selectAntiBan.value = cfg.antibanInterval;
 
     updateWhatsAppStatusUI(cfg.connected ? 'connected' : 'disconnected', cfg.number);
     modal.classList.add('active');
@@ -2012,6 +2032,7 @@ const initApp = () => {
     const apiUrl = (inputUrl?.value || '').trim().replace(/\/$/, '');
     const instance = (inputInst?.value || '').trim();
     const apiKey = (inputKey?.value || '').trim();
+    const antibanInterval = document.getElementById('select-antiban-interval')?.value || getWhatsAppConfig().antibanInterval || '15-30';
 
     if (!apiUrl) {
       alert('Por favor, informe a URL do servidor da Evolution API (ex: http://localhost:8080 ou https://evolution.seudominio.com).');
@@ -2057,12 +2078,12 @@ const initApp = () => {
 
       if (state === 'open' || state === 'connected') {
         const ownerPhone = data?.instance?.owner || data?.owner || '';
-        const cfg = { apiUrl: resolvedApiUrl, instance, apiKey, connected: true, number: ownerPhone };
+        const cfg = { apiUrl: resolvedApiUrl, instance, apiKey, antibanInterval, connected: true, number: ownerPhone };
         saveWhatsAppConfig(cfg);
         updateWhatsAppStatusUI('connected', cfg.number);
         alert(`✓ Conexão bem-sucedida com a Evolution API!\nInstância "${instance}" conectada e pronta para disparos reais.`);
       } else {
-        const cfg = { apiUrl: resolvedApiUrl, instance, apiKey, connected: false, number: '' };
+        const cfg = { apiUrl: resolvedApiUrl, instance, apiKey, antibanInterval, connected: false, number: '' };
         saveWhatsAppConfig(cfg);
         updateWhatsAppStatusUI('disconnected');
         alert(`Instância "${instance}" encontrada, porém está desconectada (Status: ${state || 'fechada'}). Clique no botão "📷 Gerar QR Code" para ler com o WhatsApp do seu celular.`);
@@ -2836,7 +2857,26 @@ const initApp = () => {
                .replace(/\{credito\}/gi, 'crédito sob medida');
     }
 
-    return msg;
+    // 4. Saudação dinâmica por horário ({saudacao})
+    const hr = new Date().getHours();
+    const saudacao = hr < 12 ? 'Bom dia' : (hr < 18 ? 'Boa tarde' : 'Boa noite');
+    msg = msg.replace(/\{saudacao\}/gi, saudacao);
+
+    // 5. Suporte a Spintax ({opção 1|opção 2|opção 3}) para evitar mensagens com hash idêntico na Meta
+    msg = msg.replace(/\{([^{}|]+\|[^{}]+)\}/g, (_, group) => {
+      const opts = group.split('|').map(s => s.trim()).filter(Boolean);
+      return opts.length > 0 ? opts[Math.floor(Math.random() * opts.length)] : '';
+    });
+
+    // 6. Variação natural sutil de saudação inicial para reduzir detecção de disparo em massa idêntico
+    if (/^Olá[\s,!]/i.test(msg)) {
+      const variants = ['Olá', 'Oi', saudacao];
+      const chosen = variants[Math.floor(Math.random() * variants.length)];
+      msg = msg.replace(/^Olá(?=[,\s!])/i, chosen);
+    }
+
+    // Remove eventuais caracteres corrompidos de encoding
+    return msg.replace(/\uFFFD/g, '').trim();
   };
 
   // --- COMUNICAÇÃO COM O AGENDADOR REAL DE FOLLOW-UP (24H / 48H) NO SERVIDOR (RAILWAY) ---
@@ -2854,12 +2894,14 @@ const initApp = () => {
 
     const items = [];
     const now = Date.now();
+    let scheduleOffsetIdx = 0;
 
     camp.prospects.forEach(p => {
       // Não agenda follow-up para quem já respondeu ou foi convertido
       if (p.status === 'Respondeu' || p.status === 'Convertido') return;
 
       const baseTime = Number(p.sentAt1) || now;
+      const staggerMs = scheduleOffsetIdx * (22000 + Math.floor(Math.random() * 15000));
       const fullPhone = formatExtractedPhone(p.whatsapp) || p.whatsapp;
       const digits = String(fullPhone || '').replace(/\D/g, '');
       if (digits.length < 10) return;
@@ -2872,7 +2914,7 @@ const initApp = () => {
           formattedPhone: fullPhone,
           step: '2ª Mensagem',
           text: formatCampaignMessage(msg2Tpl, p, camp),
-          sendAt: baseTime + (delay2Min * 60 * 1000),
+          sendAt: baseTime + (delay2Min * 60 * 1000) + staggerMs,
           paused: camp.status !== 'ATIVA'
         });
       }
@@ -2885,10 +2927,11 @@ const initApp = () => {
           formattedPhone: fullPhone,
           step: '3ª Mensagem',
           text: formatCampaignMessage(msg3Tpl, p, camp),
-          sendAt: baseTime + (delay3Min * 60 * 1000),
+          sendAt: baseTime + (delay3Min * 60 * 1000) + staggerMs,
           paused: camp.status !== 'ATIVA'
         });
       }
+      scheduleOffsetIdx++;
     });
 
     try {
@@ -2962,39 +3005,69 @@ const initApp = () => {
     } catch (e) {}
   };
 
-  // Disparo automático da 1ª Mensagem (Imediata) da campanha + Agendamento da 2ª e 3ª no servidor (Railway)
+  // Disparo automático da 1ª Mensagem (Imediata) da campanha com Anti-Ban real (intervalo aleatório + pausa por lote de 10)
+  const activeCampaignDispatchLocks = new Set();
+  const sleepMs = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
   const triggerCampaignDispatch = async (camp) => {
     if (!camp || camp.status !== 'ATIVA' || !camp.prospects || camp.prospects.length === 0) return;
+    if (activeCampaignDispatchLocks.has(camp.id)) return;
 
     const pendentes = camp.prospects.filter(p => p.status === 'Pendente');
     if (pendentes.length === 0) return;
 
-    const cfg = getWhatsAppConfig();
-    const isApiActive = Boolean(cfg.instance && cfg.apiKey);
+    activeCampaignDispatchLocks.add(camp.id);
 
-    if (!isApiActive) {
-      console.warn("Evolution API não configurada. As mensagens serão simuladas internamente na Caixa de Entrada.");
-      setTimeout(() => {
-        alert("⚠️ Atenção: A Evolution API não está configurada no sistema.\n\nAs mensagens foram geradas na Caixa de Entrada interna, mas NÃO foram entregues ao celular real dos clientes.\n\nPara disparar de verdade para o WhatsApp dos contatos, configure a Evolution API no menu lateral 'Conexão WhatsApp'.");
-      }, 500);
-    }
+    try {
+      const cfg = getWhatsAppConfig();
+      const isApiActive = Boolean(cfg.instance && cfg.apiKey);
 
-    const templateMsg1 = (camp.mensagem1 || 'Olá {nome}, tudo bem? Sou especialista da C7 Contempla. Vi seu interesse em uma cota de {categoria} no valor de R$ {credito}. Posso te apresentar opções sem juros?').trim();
-
-    pendentes.forEach((p, idx) => {
-      // Saneia nome e telefone antes do disparo caso tenha vindo no formato legado "nome;telefone;valor"
-      if (p.nome && p.nome.includes(';')) {
-        const sub = p.nome.split(';');
-        p.nome = sub[0].trim();
-        if (sub[1] && String(sub[1]).replace(/\D/g, '').length >= 8 && String(p.whatsapp || '').replace(/\D/g, '').length < 8) {
-          p.whatsapp = formatExtractedPhone(sub[1]);
-        }
+      if (!isApiActive) {
+        console.warn("Evolution API não configurada. As mensagens serão simuladas internamente na Caixa de Entrada.");
+        setTimeout(() => {
+          alert("⚠️ Atenção: A Evolution API não está configurada no sistema.\n\nAs mensagens foram geradas na Caixa de Entrada interna, mas NÃO foram entregues ao celular real dos clientes.\n\nPara disparar de verdade para o WhatsApp dos contatos, configure a Evolution API no menu lateral 'Conexão WhatsApp'.");
+        }, 500);
       }
-      p.whatsapp = formatExtractedPhone(p.whatsapp) || p.whatsapp;
 
-      setTimeout(async () => {
+      const templateMsg1 = (camp.mensagem1 || 'Olá {nome}, tudo bem? Sou especialista da C7 Contempla. Vi seu interesse em uma cota de {categoria} no valor de R$ {credito}. Posso te apresentar opções sem juros?').trim();
+      const { minSec, maxSec } = getAntiBanIntervalRange();
+      console.log(`[Anti-Ban] Iniciando campanha "${camp.nome}" com ${pendentes.length} contato(s) • Intervalo: ${minSec}-${maxSec}s • Pausa de 3-5 min a cada 10 envios.`);
+
+      let sentInBatch = 0;
+
+      for (let idx = 0; idx < pendentes.length; idx++) {
+        const p = pendentes[idx];
+
         // Cancela se a campanha foi pausada ou excluída
-        if (camp.status !== 'ATIVA' || !campanhasData.some(c => c.id === camp.id)) return;
+        if (camp.status !== 'ATIVA' || !campanhasData.some(c => c.id === camp.id)) break;
+
+        // Pausa entre envios respeitando o intervalo Anti-Ban configurado (15-30s, 30-60s ou 5-15s)
+        if (idx > 0) {
+          if (sentInBatch > 0 && sentInBatch % 10 === 0) {
+            const batchCooldownMs = 180000 + Math.floor(Math.random() * 120000); // 3 a 5 minutos a cada 10 mensagens
+            console.log(`[Anti-Ban] Lote de ${sentInBatch} mensagens concluído. Aguardando ${Math.round(batchCooldownMs / 1000)}s antes do próximo lote...`);
+            await sleepMs(batchCooldownMs);
+          } else {
+            const waitMs = getAntiBanDelayMs();
+            console.log(`[Anti-Ban] Aguardando ${Math.round(waitMs / 1000)}s antes do próximo contato (${idx + 1}/${pendentes.length})...`);
+            await sleepMs(waitMs);
+          }
+        } else {
+          await sleepMs(1200);
+        }
+
+        // Revalida após a espera caso o usuário tenha pausado ou excluído a campanha
+        if (camp.status !== 'ATIVA' || !campanhasData.some(c => c.id === camp.id)) break;
+
+        // Saneia nome e telefone caso tenha vindo no formato legado "nome;telefone;valor"
+        if (p.nome && p.nome.includes(';')) {
+          const sub = p.nome.split(';');
+          p.nome = sub[0].trim();
+          if (sub[1] && String(sub[1]).replace(/\D/g, '').length >= 8 && String(p.whatsapp || '').replace(/\D/g, '').length < 8) {
+            p.whatsapp = formatExtractedPhone(sub[1]);
+          }
+        }
+        p.whatsapp = formatExtractedPhone(p.whatsapp) || p.whatsapp;
 
         const now = new Date();
         const hora = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
@@ -3006,12 +3079,17 @@ const initApp = () => {
 
         // 1. Envio real apenas da 1ª Mensagem (Imediata) via Evolution API
         let envioReal = false;
+        let blockedError = false;
         if (isApiActive) {
           const resApi = await sendWhatsAppMessageApi(fullPhone, texto);
           if (resApi.success) {
             envioReal = true;
           } else {
+            const errStr = String(resApi.error || '').toLowerCase();
             console.error(`Falha no envio da 1ª Mensagem para ${fullPhone} via Evolution API:`, resApi.error);
+            if (errStr.includes('ban') || errStr.includes('restrict') || errStr.includes('spam') || errStr.includes('not-authorized') || resApi.status === 403) {
+              blockedError = true;
+            }
           }
         }
 
@@ -3075,12 +3153,24 @@ const initApp = () => {
         renderCampanhas();
         renderInbox();
 
-        // 5. Agenda a 2ª e 3ª mensagens no servidor (Railway) respeitando os intervalos configurados
-        if (idx === pendentes.length - 1 && isApiActive) {
-          scheduleCampaignFollowUpsOnServer(camp);
+        sentInBatch++;
+
+        if (blockedError) {
+          camp.status = 'PAUSADA';
+          saveCampanhasData();
+          renderCampanhas();
+          alert('⚠️ Alerta Anti-Ban: A campanha foi pausada automaticamente porque o WhatsApp retornou uma restrição ou erro de autorização no envio. Aguarde antes de retomar.');
+          break;
         }
-      }, (idx + 1) * 1500);
-    });
+      }
+
+      // 5. Agenda a 2ª e 3ª mensagens no servidor (Railway) respeitando os intervalos configurados
+      if (isApiActive && camp.status === 'ATIVA' && campanhasData.some(c => c.id === camp.id)) {
+        scheduleCampaignFollowUpsOnServer(camp);
+      }
+    } finally {
+      activeCampaignDispatchLocks.delete(camp.id);
+    }
   };
 
   window.concluirCriacaoCampanha = () => {
