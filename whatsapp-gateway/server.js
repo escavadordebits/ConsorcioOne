@@ -523,8 +523,34 @@ function enqueueInstanceSend(instanceName, taskFn) {
   return next;
 }
 
+// Corrige eventuais caracteres corrompidos () e normaliza texto para UTF-8 NFC antes do envio
+function sanitizeTextUtf8(str) {
+  if (!str) return '';
+  let s = String(str);
+  if (s.includes('\uFFFD')) {
+    const fixes = [
+      [/\bOl\uFFFD/gi, 'Olá'],
+      [/\bvoc\uFFFD/gi, 'você'],
+      [/\bcons\uFFFDrcio/gi, 'consórcio'],
+      [/\bim\uFFFDvel/gi, 'imóvel'],
+      [/\bcr\uFFFDdito/gi, 'crédito'],
+      [/\bsimula\uFFFD\uFFFDo/gi, 'simulação'],
+      [/\bop\uFFFD\uFFFDes/gi, 'opções'],
+      [/\btamb\uFFFDm/gi, 'também'],
+      [/\bn\uFFFDo\b/gi, 'não'],
+      [/\best\uFFFD\b/gi, 'está'],
+      [/\bat\uFFFD\b/gi, 'até'],
+      [/\bd\uFFFDvida/gi, 'dúvida']
+    ];
+    fixes.forEach(([regex, rep]) => { s = s.replace(regex, rep); });
+    s = s.replace(/\uFFFD/g, '');
+  }
+  return s.normalize('NFC');
+}
+
 // Simula presença humana ("Digitando...") antes de enviar mensagem para reduzir risco de bloqueio anti-spam da Meta
 async function sendWithHumanPresence(inst, targetJid, text, digits) {
+  const cleanText = sanitizeTextUtf8(text);
   try {
     await inst.sock.presenceSubscribe(targetJid);
     await inst.sock.sendPresenceUpdate('composing', targetJid);
@@ -535,7 +561,7 @@ async function sendWithHumanPresence(inst, targetJid, text, digits) {
     // Nunca impede o envio se a atualização de presença falhar
   }
 
-  const sent = await inst.sock.sendMessage(targetJid, { text });
+  const sent = await inst.sock.sendMessage(targetJid, { text: cleanText });
   if (sent?.key?.id) {
     inst.apiSentMsgIds.add(sent.key.id);
     inst.sentMsgIdToPhone[sent.key.id] = digits;

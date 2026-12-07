@@ -2238,13 +2238,13 @@ const initApp = () => {
         {
           method: 'POST',
           headers: {
-            'Content-Type': 'application/json',
+            'Content-Type': 'application/json; charset=utf-8',
             'apikey': cfg.apiKey,
             'ngrok-skip-browser-warning': 'true'
           },
           body: JSON.stringify({
             number: cleanPhone,
-            text: text
+            text: sanitizePortugueseEncoding(text)
           })
         },
         cfg.apiUrl
@@ -2683,13 +2683,59 @@ const initApp = () => {
     return isNaN(num) ? 0 : num;
   };
 
+  // Corrige eventuais caracteres corrompidos ( / Windows-1252) e normaliza texto para UTF-8 NFC
+  const sanitizePortugueseEncoding = (str) => {
+    if (!str) return '';
+    let s = String(str);
+    if (s.includes('\uFFFD')) {
+      const fixes = [
+        [/\bOl\uFFFD/gi, 'Olá'],
+        [/\bvoc\uFFFD/gi, 'você'],
+        [/\bcons\uFFFDrcio/gi, 'consórcio'],
+        [/\bim\uFFFDvel/gi, 'imóvel'],
+        [/\bim\uFFFDveis/gi, 'imóveis'],
+        [/\bcr\uFFFDdito/gi, 'crédito'],
+        [/\bsimula\uFFFD\uFFFDo/gi, 'simulação'],
+        [/\bop\uFFFD\uFFFDes/gi, 'opções'],
+        [/\bcondi\uFFFD\uFFFDes/gi, 'condições'],
+        [/\badministra\uFFFD\uFFFDo/gi, 'administração'],
+        [/\bnegocia\uFFFD\uFFFDo/gi, 'negociação'],
+        [/\bcontempla\uFFFD\uFFFDo/gi, 'contemplação'],
+        [/\binforma\uFFFD\uFFFDes/gi, 'informações'],
+        [/\bdispon\uFFFDvel/gi, 'disponível'],
+        [/\btamb\uFFFDm/gi, 'também'],
+        [/\bn\uFFFDo\b/gi, 'não'],
+        [/\best\uFFFD\b/gi, 'está'],
+        [/\bser\uFFFD\b/gi, 'será'],
+        [/\bat\uFFFD\b/gi, 'até'],
+        [/\bj\uFFFD\b/gi, 'já'],
+        [/\bs\uFFFD\b/gi, 'só'],
+        [/\bd\uFFFDvida/gi, 'dúvida'],
+        [/\b\uFFFDncora/gi, 'Âncora'],
+        [/\bIta\uFFFD/gi, 'Itaú'],
+        [/\beletroeletr\uFFFDnico/gi, 'eletroeletrônico']
+      ];
+      fixes.forEach(([regex, rep]) => { s = s.replace(regex, rep); });
+      s = s.replace(/\uFFFD/g, '');
+    }
+    return s.normalize('NFC');
+  };
+
   window.handleWizardCsvUpload = (event) => {
     const file = event.target.files && event.target.files[0];
     if (!file) return;
 
     const reader = new FileReader();
     reader.onload = (e) => {
-      const text = e.target.result;
+      const buffer = e.target.result;
+      let text = '';
+      try {
+        text = new TextDecoder('utf-8', { fatal: true }).decode(buffer);
+      } catch (err) {
+        // Fallback automático para arquivos CSV salvos pelo Excel em Windows-1252 / ISO-8859-1
+        text = new TextDecoder('windows-1252').decode(buffer);
+      }
+      text = sanitizePortugueseEncoding(text);
       const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
       const leads = [];
 
@@ -2790,7 +2836,7 @@ const initApp = () => {
         statusEl.style.color = '#34d399';
       }
     };
-    reader.readAsText(file);
+    reader.readAsArrayBuffer(file);
   };
 
   const getFilteredCrmLeads = () => {
@@ -2875,8 +2921,8 @@ const initApp = () => {
       msg = msg.replace(/^Olá(?=[,\s!])/i, chosen);
     }
 
-    // Remove eventuais caracteres corrompidos de encoding
-    return msg.replace(/\uFFFD/g, '').trim();
+    // Remove eventuais caracteres corrompidos de encoding e normaliza em UTF-8 NFC
+    return sanitizePortugueseEncoding(msg).trim();
   };
 
   // --- COMUNICAÇÃO COM O AGENDADOR REAL DE FOLLOW-UP (24H / 48H) NO SERVIDOR (RAILWAY) ---
