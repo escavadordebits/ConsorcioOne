@@ -3128,6 +3128,7 @@ button:focus, input:focus, select:focus {
 .status-pill.replied { background: rgba(16, 185, 129, 0.15); color: #34d399; }
 .status-pill.pending { background: rgba(148, 163, 184, 0.15); color: #cbd5e1; }
 .status-pill.converted { background: rgba(168, 85, 247, 0.15); color: #c084fc; }
+.status-pill.error { background: rgba(239, 68, 68, 0.16); color: #f87171; }
 
 /* ==========================================================================
    CAIXA DE ENTRADA (INBOX WHATSAPP - PÁGINAS 1 E 2 DO PDF)

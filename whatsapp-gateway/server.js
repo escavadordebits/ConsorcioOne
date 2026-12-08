@@ -606,14 +606,22 @@ app.post('/message/sendText/:instance', async (req, res) => {
         const lookupPromise = inst.sock.onWhatsApp(digits);
         const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error('onWhatsApp timeout')), 4000));
         const waResults = await Promise.race([lookupPromise, timeoutPromise]);
-        if (Array.isArray(waResults) && waResults[0] && waResults[0].jid) {
-          targetJid = waResults[0].jid;
-          if (waResults[0].lid) {
-            inst.lidToPhone[waResults[0].lid] = digits;
-            inst.lidToPhone[String(waResults[0].lid).split(':')[0] + '@lid'] = digits;
+        if (Array.isArray(waResults) && waResults[0]) {
+          if (waResults[0].exists === false) {
+            const notFoundErr = new Error(`O número +${digits} não possui WhatsApp ativo.`);
+            notFoundErr.statusCode = 404;
+            throw notFoundErr;
+          }
+          if (waResults[0].jid) {
+            targetJid = waResults[0].jid;
+            if (waResults[0].lid) {
+              inst.lidToPhone[waResults[0].lid] = digits;
+              inst.lidToPhone[String(waResults[0].lid).split(':')[0] + '@lid'] = digits;
+            }
           }
         }
       } catch (e) {
+        if (e.statusCode === 404) throw e;
         // Fallback para targetJid padrão se o lookup rápido demorar
       }
 

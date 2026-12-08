@@ -1391,14 +1391,20 @@ const initApp = () => {
     const pctRespostas = document.getElementById('pct-campanha-respostas');
     const pctConversoes = document.getElementById('pct-campanha-conversoes');
 
-    if (kpiDisparos) kpiDisparos.textContent = activeCamp.disparos;
-    if (kpiEntregues) kpiEntregues.textContent = activeCamp.entregues;
-    if (kpiRespostas) kpiRespostas.textContent = activeCamp.respostas;
-    if (kpiConversoes) kpiConversoes.textContent = activeCamp.conversoes;
+    const prospectsList = activeCamp.prospects || [];
+    const realDisparos = prospectsList.length || activeCamp.disparos || 0;
+    const realEntregues = prospectsList.filter(p => ['Entregue', 'Enviado', 'Respondeu', 'Convertido'].includes(p.status)).length;
+    const realRespostas = Math.max(activeCamp.respostas || 0, prospectsList.filter(p => p.status === 'Respondeu' || p.status === 'Convertido').length);
+    const realConversoes = Math.max(activeCamp.conversoes || 0, prospectsList.filter(p => p.status === 'Convertido').length);
 
-    const rateEntregues = activeCamp.disparos > 0 ? ((activeCamp.entregues / activeCamp.disparos) * 100).toFixed(1) : '0';
-    const rateRespostas = activeCamp.entregues > 0 ? ((activeCamp.respostas / activeCamp.entregues) * 100).toFixed(1) : '0';
-    const rateConversoes = activeCamp.respostas > 0 ? ((activeCamp.conversoes / activeCamp.respostas) * 100).toFixed(1) : '0';
+    if (kpiDisparos) kpiDisparos.textContent = realDisparos;
+    if (kpiEntregues) kpiEntregues.textContent = realEntregues;
+    if (kpiRespostas) kpiRespostas.textContent = realRespostas;
+    if (kpiConversoes) kpiConversoes.textContent = realConversoes;
+
+    const rateEntregues = realDisparos > 0 ? ((realEntregues / realDisparos) * 100).toFixed(1) : '0';
+    const rateRespostas = realEntregues > 0 ? ((realRespostas / realEntregues) * 100).toFixed(1) : '0';
+    const rateConversoes = realRespostas > 0 ? ((realConversoes / realRespostas) * 100).toFixed(1) : '0';
 
     if (barDisparos) barDisparos.style.width = '100%';
     if (barEntregues) barEntregues.style.width = `${rateEntregues}%`;
@@ -1472,8 +1478,10 @@ const initApp = () => {
           if (p.status === 'Respondeu') statusClass = 'replied';
           else if (p.status === 'Pendente') statusClass = 'pending';
           else if (p.status === 'Convertido') statusClass = 'converted';
+          else if (p.status === 'Erro Envio') statusClass = 'error';
 
           const initials = p.nome.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+          const errTitle = p.errorMsg ? ` title="${String(p.errorMsg).replace(/"/g, '&quot;')}"` : '';
 
           return `
             <tr>
@@ -1489,7 +1497,7 @@ const initApp = () => {
               <td><span style="font-size:0.75rem; background:rgba(255,255,255,0.06); padding:0.15rem 0.5rem; border-radius:4px; color:#cbd5e1;">${p.origem}</span></td>
               <td><span style="font-size:0.8rem; font-weight:600; color:var(--primary);">${p.etapa}</span></td>
               <td>
-                <span class="status-pill ${statusClass}">
+                <span class="status-pill ${statusClass}"${errTitle}>
                   <span style="width:6px; height:6px; border-radius:50%; background:currentColor;"></span>
                   ${p.status}
                 </span>
@@ -3386,75 +3394,87 @@ const initApp = () => {
         // 1. Envio real apenas da 1ª Mensagem (Imediata) via Evolution API
         let envioReal = false;
         let blockedError = false;
+        let errorReason = '';
         if (isApiActive) {
           const resApi = await sendWhatsAppMessageApi(fullPhone, texto);
           if (resApi.success) {
             envioReal = true;
           } else {
-            const errStr = String(resApi.error || '').toLowerCase();
-            console.error(`Falha no envio da 1ª Mensagem para ${fullPhone} via Evolution API:`, resApi.error);
+            errorReason = resApi.error || `HTTP ${resApi.status || 'erro'}`;
+            const errStr = String(errorReason).toLowerCase();
+            console.error(`Falha no envio da 1ª Mensagem para ${fullPhone} via Evolution API:`, errorReason);
             if (errStr.includes('ban') || errStr.includes('restrict') || errStr.includes('spam') || errStr.includes('not-authorized') || resApi.status === 403) {
               blockedError = true;
             }
           }
         }
 
-        // 2. Cria ou atualiza a conversa na Caixa de Entrada com o número completo
-        const phoneDigits = String(fullPhone).replace(/\D/g, '');
-        let conv = conversasData.find(c => {
-          const cDigits = String(c.whatsapp || '').replace(/\D/g, '');
-          return (phoneDigits && cDigits === phoneDigits) || c.whatsapp === fullPhone;
-        });
+        const deliveredOrSimulated = envioReal || !isApiActive;
 
-        const parts = cleanNome.split(' ').filter(Boolean);
-        const initials = parts.length > 1 ? (parts[0][0] + parts[1][0]) : cleanNome.substring(0, 2);
+        // 2. Só cria ou atualiza a conversa na Caixa de Entrada se a mensagem foi realmente entregue (ou em modo offline sem API)
+        if (deliveredOrSimulated) {
+          const phoneDigits = String(fullPhone).replace(/\D/g, '');
+          let conv = conversasData.find(c => {
+            const cDigits = String(c.whatsapp || '').replace(/\D/g, '');
+            return (phoneDigits && cDigits === phoneDigits) || c.whatsapp === fullPhone;
+          });
 
-        if (!conv) {
-          conv = {
-            id: `conv-${Date.now()}-${idx}`,
-            nome: cleanNome,
-            whatsapp: fullPhone,
-            campanha: camp.nome,
-            avatar: (initials || 'CL').toUpperCase(),
-            online: true,
-            naoLida: false,
-            mensagens: [
-              { id: `m-${Date.now()}-0`, texto: texto, remetente: 'agente', hora: hora }
-            ]
-          };
-          conversasData.unshift(conv);
-        } else {
-          conv.nome = cleanNome;
-          conv.whatsapp = fullPhone;
-          conv.campanha = camp.nome;
-          conv.avatar = (initials || 'CL').toUpperCase();
-          if (conv.mensagens.length === 1 && conv.mensagens[0].texto.includes('como posso te ajudar hoje na C7 Contempla')) {
-            conv.mensagens[0].texto = texto;
-            conv.mensagens[0].hora = hora;
+          const parts = cleanNome.split(' ').filter(Boolean);
+          const initials = parts.length > 1 ? (parts[0][0] + parts[1][0]) : cleanNome.substring(0, 2);
+
+          if (!conv) {
+            conv = {
+              id: `conv-${Date.now()}-${idx}`,
+              nome: cleanNome,
+              whatsapp: fullPhone,
+              campanha: camp.nome,
+              avatar: (initials || 'CL').toUpperCase(),
+              online: true,
+              naoLida: false,
+              mensagens: [
+                { id: `m-${Date.now()}-0`, texto: texto, remetente: 'agente', hora: hora }
+              ]
+            };
+            conversasData.unshift(conv);
           } else {
-            const lastMsg = conv.mensagens[conv.mensagens.length - 1];
-            if (!lastMsg || lastMsg.texto !== texto) {
-              conv.mensagens.push({
-                id: `m-${Date.now()}-0`,
-                texto: texto,
-                remetente: 'agente',
-                hora: hora
-              });
+            conv.nome = cleanNome;
+            conv.whatsapp = fullPhone;
+            conv.campanha = camp.nome;
+            conv.avatar = (initials || 'CL').toUpperCase();
+            if (conv.mensagens.length === 1 && conv.mensagens[0].texto.includes('como posso te ajudar hoje na C7 Contempla')) {
+              conv.mensagens[0].texto = texto;
+              conv.mensagens[0].hora = hora;
+            } else {
+              const lastMsg = conv.mensagens[conv.mensagens.length - 1];
+              if (!lastMsg || lastMsg.texto !== texto) {
+                conv.mensagens.push({
+                  id: `m-${Date.now()}-0`,
+                  texto: texto,
+                  remetente: 'agente',
+                  hora: hora
+                });
+              }
             }
           }
+          saveConversasData();
         }
-        saveConversasData();
 
-        // 3. Atualiza etapa, timestamp e status do prospect
+        // 3. Atualiza etapa, timestamp e status do prospect (não marca como entregue se houve Erro Envio)
         p.etapa = '1ª Mensagem';
-        p.sentAt1 = Date.now();
-        if (p.status !== 'Respondeu' && p.status !== 'Convertido') {
-          p.status = envioReal ? 'Entregue' : (isApiActive ? 'Erro Envio' : 'Entregue');
+        if (deliveredOrSimulated) {
+          p.sentAt1 = Date.now();
+          delete p.errorMsg;
+          if (p.status !== 'Respondeu' && p.status !== 'Convertido') {
+            p.status = 'Entregue';
+          }
+        } else {
+          p.status = 'Erro Envio';
+          p.errorMsg = errorReason;
         }
         p.data = hora;
 
-        // 4. Atualiza contadores da campanha
-        camp.entregues = Math.min(camp.disparos || pendentes.length, (camp.entregues || 0) + 1);
+        // 4. Atualiza contadores da campanha contando apenas entregas reais
+        camp.entregues = (camp.prospects || []).filter(pr => ['Entregue', 'Enviado', 'Respondeu', 'Convertido'].includes(pr.status)).length;
         saveCampanhasData();
         renderCampanhas();
         renderInbox();
