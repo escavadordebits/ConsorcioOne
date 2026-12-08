@@ -646,6 +646,11 @@ app.post('/message/sendText/:instance', async (req, res) => {
   }
 
   let digits = String(number).replace(/\D/g, '');
+  if (digits.startsWith('550') && digits.length >= 13) {
+    digits = '55' + digits.slice(3);
+  } else if (digits.startsWith('0') && (digits.length === 11 || digits.length === 12)) {
+    digits = digits.slice(1);
+  }
   if (!digits.startsWith('55') && (digits.length === 10 || digits.length === 11)) {
     digits = '55' + digits;
   }

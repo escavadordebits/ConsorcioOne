@@ -1289,9 +1289,72 @@ const initApp = () => {
   let prospectsFilterStatus = 'TODOS';
   let prospectsSearchQuery = '';
 
+  let workspaceSyncTimer = null;
+  const syncWorkspaceToFirestoreNow = async () => {
+    try {
+      const user = auth?.currentUser;
+      if (!user) return;
+      const now = Date.now();
+      localStorage.setItem('consorcio_workspace_updated_at', String(now));
+      await setDoc(doc(db, 'users', user.uid), {
+        campanhasJson: JSON.stringify(campanhasData),
+        inboxJson: JSON.stringify(conversasData),
+        workspaceUpdatedAt: now
+      }, { merge: true });
+    } catch (e) {
+      console.warn('Aviso ao sincronizar campanhas/inbox na nuvem:', e?.message || e);
+    }
+  };
+
+  const scheduleWorkspaceFirestoreSync = () => {
+    if (!auth?.currentUser) return;
+    if (workspaceSyncTimer) clearTimeout(workspaceSyncTimer);
+    workspaceSyncTimer = setTimeout(syncWorkspaceToFirestoreNow, 500);
+  };
+
+  const syncWorkspaceFromFirestore = async (user) => {
+    if (!user) return;
+    try {
+      const userDocRef = doc(db, 'users', user.uid);
+      const userSnap = await getDoc(userDocRef);
+      const data = userSnap.exists() ? userSnap.data() : null;
+      const remoteUpdatedAt = Number(data?.workspaceUpdatedAt || 0);
+      const localUpdatedAt = Number(localStorage.getItem('consorcio_workspace_updated_at') || 0);
+
+      let remoteCamps = [];
+      let remoteInbox = [];
+      if (data?.campanhasJson) {
+        try { remoteCamps = JSON.parse(data.campanhasJson) || []; } catch (e) {}
+      }
+      if (data?.inboxJson) {
+        try { remoteInbox = JSON.parse(data.inboxJson) || []; } catch (e) {}
+      }
+
+      if (data && (data.campanhasJson || data.inboxJson) && (campanhasData.length === 0 || remoteUpdatedAt >= localUpdatedAt)) {
+        campanhasData = Array.isArray(remoteCamps) ? remoteCamps : [];
+        conversasData = Array.isArray(remoteInbox) ? remoteInbox : [];
+        activeCampanhaId = campanhasData[0]?.id || null;
+        if (!activeConversaId || !conversasData.some(c => c.id === activeConversaId)) {
+          activeConversaId = conversasData[0]?.id || null;
+        }
+        localStorage.setItem('consorcio_campanhas', JSON.stringify(campanhasData));
+        localStorage.setItem('consorcio_inbox', JSON.stringify(conversasData));
+        localStorage.setItem('consorcio_workspace_updated_at', String(remoteUpdatedAt || Date.now()));
+        if (typeof sanitizeStoredCampanhasAndInbox === 'function') sanitizeStoredCampanhasAndInbox();
+        renderCampanhas();
+        renderInbox();
+      } else if (campanhasData.length > 0 || conversasData.length > 0) {
+        await syncWorkspaceToFirestoreNow();
+      }
+    } catch (e) {
+      console.warn('Aviso ao carregar campanhas/inbox da nuvem:', e?.message || e);
+    }
+  };
+
   const saveCampanhasData = () => {
     try {
       localStorage.setItem('consorcio_campanhas', JSON.stringify(campanhasData));
+      scheduleWorkspaceFirestoreSync();
     } catch (e) {}
   };
 
@@ -2328,6 +2391,11 @@ const initApp = () => {
 
     let cleanPhone = String(phone || '').replace(/\D/g, '');
     if (!cleanPhone) return { success: false, reason: 'invalid_phone' };
+    if (cleanPhone.startsWith('550') && cleanPhone.length >= 13) {
+      cleanPhone = '55' + cleanPhone.slice(3);
+    } else if (cleanPhone.startsWith('0') && (cleanPhone.length === 11 || cleanPhone.length === 12)) {
+      cleanPhone = cleanPhone.slice(1);
+    }
     if (!cleanPhone.startsWith('55') && cleanPhone.length <= 11) {
       cleanPhone = '55' + cleanPhone;
     }
@@ -2535,8 +2603,12 @@ const initApp = () => {
   // --- IMPORTAÇÃO DE PRINT DE CONTATOS DO WHATSAPP (OCR IA COM VALOR R$ 0,00) ---
   const formatExtractedPhone = (rawPhone) => {
     let digits = String(rawPhone || '').replace(/\D/g, '');
-    if (digits.startsWith('55') && digits.length >= 12) {
+    if (digits.startsWith('550') && digits.length >= 13) {
+      digits = digits.slice(3);
+    } else if (digits.startsWith('55') && digits.length >= 12) {
       digits = digits.slice(2);
+    } else if (digits.startsWith('0') && (digits.length === 11 || digits.length === 12)) {
+      digits = digits.slice(1);
     }
     if (digits.length === 11) {
       return `+55 (${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
@@ -3622,6 +3694,7 @@ const initApp = () => {
   const saveConversasData = () => {
     try {
       localStorage.setItem('consorcio_inbox', JSON.stringify(conversasData));
+      scheduleWorkspaceFirestoreSync();
     } catch (e) {}
   };
 
@@ -4550,8 +4623,9 @@ const initApp = () => {
     loadCartasData();
     checkUrlNavigation();
 
-    // Carrega os leads
+    // Carrega os leads e sincroniza campanhas/inbox do usuário na nuvem (Notebook <-> Celular)
     loadLeads();
+    syncWorkspaceFromFirestore(user);
   });
 
   // --- LÓGICA DE BRANDING / UPLOAD, SUBSTITUIÇÃO E REMOÇÃO DE LOGO (ADM) ---
