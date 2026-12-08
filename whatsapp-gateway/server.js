@@ -142,7 +142,7 @@ async function getOrCreateInstance(instanceName) {
 
   const createPromise = (async () => {
     const { baileys, qrcode } = loadBaileys();
-    const { default: makeWASocket, DisconnectReason, useMultiFileAuthState, fetchLatestBaileysVersion } = baileys;
+    const { default: makeWASocket, DisconnectReason, useMultiFileAuthState, fetchLatestBaileysVersion, Browsers } = baileys;
 
     const authDir = path.join(SESSIONS_BASE_DIR, instanceName);
     if (!fs.existsSync(authDir)) {
@@ -193,7 +193,9 @@ async function getOrCreateInstance(instanceName) {
       version,
       logger: silentLogger,
       auth: state,
-      browser: ['ConsorcioOne', 'Chrome', '1.0.0']
+      browser: Browsers ? Browsers.macOS('Desktop') : ['ConsorcioOne', 'Chrome', '1.0.0'],
+      syncFullHistory: false,
+      markOnlineOnConnect: false
     });
 
   sock.ev.on('creds.update', saveCreds);
@@ -600,7 +602,6 @@ async function resolveTargetJid(inst, rawDigits) {
 async function sendWithHumanPresence(inst, targetJid, text, digits) {
   const cleanText = sanitizeTextUtf8(text);
   try {
-    await inst.sock.presenceSubscribe(targetJid);
     await inst.sock.sendPresenceUpdate('composing', targetJid);
     const typingMs = 2200 + Math.floor(Math.random() * 2000);
     await new Promise(r => setTimeout(r, typingMs));
@@ -609,7 +610,17 @@ async function sendWithHumanPresence(inst, targetJid, text, digits) {
     // Nunca impede o envio se a atualização de presença falhar
   }
 
-  const sent = await inst.sock.sendMessage(targetJid, { text: cleanText });
+  let sent;
+  try {
+    sent = await inst.sock.sendMessage(targetJid, { text: cleanText });
+  } catch (err) {
+    const fallbackJid = `${digits}@s.whatsapp.net`;
+    if (String(err?.message || '').toLowerCase().includes('bad-request') && targetJid !== fallbackJid) {
+      sent = await inst.sock.sendMessage(fallbackJid, { text: cleanText });
+    } else {
+      throw err;
+    }
+  }
   if (sent?.key?.id) {
     inst.apiSentMsgIds.add(sent.key.id);
     inst.sentMsgIdToPhone[sent.key.id] = digits;
