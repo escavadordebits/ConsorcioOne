@@ -548,6 +548,54 @@ function sanitizeTextUtf8(str) {
   return s.normalize('NFC');
 }
 
+// Resolve o JID real do WhatsApp (testa variante brasileira com e sem o 9º dígito para evitar bad-request)
+async function resolveTargetJid(inst, rawDigits) {
+  const candidates = [rawDigits];
+  if (rawDigits.startsWith('55') && rawDigits.length === 13 && rawDigits[4] === '9') {
+    candidates.push(rawDigits.slice(0, 4) + rawDigits.slice(5)); // Sem o 9º dígito
+  } else if (rawDigits.startsWith('55') && rawDigits.length === 12) {
+    candidates.push(rawDigits.slice(0, 4) + '9' + rawDigits.slice(4)); // Com o 9º dígito
+  }
+
+  for (const cand of candidates) {
+    try {
+      const waResults = await Promise.race([
+        inst.sock.onWhatsApp(cand),
+        new Promise((_, reject) => setTimeout(() => reject(new Error('onWhatsApp timeout')), 4000))
+      ]);
+      if (Array.isArray(waResults) && waResults[0]) {
+        if (waResults[0].exists === true && waResults[0].jid) {
+          if (waResults[0].lid) {
+            inst.lidToPhone[waResults[0].lid] = rawDigits;
+            inst.lidToPhone[String(waResults[0].lid).split(':')[0] + '@lid'] = rawDigits;
+          }
+          return waResults[0].jid;
+        }
+      }
+    } catch (e) {
+      // Se onWhatsApp falhar ou der timeout, tenta próximo ou fallback
+    }
+  }
+
+  // Se onWhatsApp respondeu explicitamente que nenhuma variante existe, ainda tenta o padrão apenas se não houve resposta definitiva,
+  // mas se confirmou que não existe, lança erro 404 claro
+  try {
+    const finalCheck = await Promise.race([
+      inst.sock.onWhatsApp(...candidates),
+      new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 3000))
+    ]);
+    if (Array.isArray(finalCheck) && finalCheck.length > 0 && finalCheck.every(r => r.exists === false)) {
+      const notFoundErr = new Error(`O número +${rawDigits} não possui WhatsApp ativo.`);
+      notFoundErr.statusCode = 404;
+      throw notFoundErr;
+    }
+  } catch (e) {
+    if (e.statusCode === 404) throw e;
+  }
+
+  return `${rawDigits}@s.whatsapp.net`;
+}
+
 // Simula presença humana ("Digitando...") antes de enviar mensagem para reduzir risco de bloqueio anti-spam da Meta
 async function sendWithHumanPresence(inst, targetJid, text, digits) {
   const cleanText = sanitizeTextUtf8(text);
@@ -601,30 +649,7 @@ app.post('/message/sendText/:instance', async (req, res) => {
 
   try {
     const result = await enqueueInstanceSend(instance, async () => {
-      let targetJid = `${digits}@s.whatsapp.net`;
-      try {
-        const lookupPromise = inst.sock.onWhatsApp(digits);
-        const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error('onWhatsApp timeout')), 4000));
-        const waResults = await Promise.race([lookupPromise, timeoutPromise]);
-        if (Array.isArray(waResults) && waResults[0]) {
-          if (waResults[0].exists === false) {
-            const notFoundErr = new Error(`O número +${digits} não possui WhatsApp ativo.`);
-            notFoundErr.statusCode = 404;
-            throw notFoundErr;
-          }
-          if (waResults[0].jid) {
-            targetJid = waResults[0].jid;
-            if (waResults[0].lid) {
-              inst.lidToPhone[waResults[0].lid] = digits;
-              inst.lidToPhone[String(waResults[0].lid).split(':')[0] + '@lid'] = digits;
-            }
-          }
-        }
-      } catch (e) {
-        if (e.statusCode === 404) throw e;
-        // Fallback para targetJid padrão se o lookup rápido demorar
-      }
-
+      const targetJid = await resolveTargetJid(inst, digits);
       const sent = await sendWithHumanPresence(inst, targetJid, text, digits);
       console.log(`[${instance}] ✓ Mensagem enviada para ${targetJid}`);
       return sent;
@@ -637,7 +662,11 @@ app.post('/message/sendText/:instance', async (req, res) => {
     });
   } catch (err) {
     console.error(`[${instance}] Erro ao enviar mensagem para ${number}:`, err);
-    res.status(500).json({ error: err.message });
+    const statusCode = err.statusCode || err?.output?.statusCode || 500;
+    const msg = String(err.message || '').toLowerCase() === 'bad-request'
+      ? `WhatsApp recusou o envio (bad-request) para +${digits}. Verifique se o número +${digits} existe no WhatsApp ou se a conta conectada (+${inst.ownerNumber || ''}) está com restrição temporária da Meta.`
+      : err.message;
+    res.status(statusCode >= 400 && statusCode < 600 ? statusCode : 500).json({ error: msg });
   }
 });
 
@@ -952,17 +981,7 @@ setInterval(async () => {
         }
         try {
           const sent = await enqueueInstanceSend(instanceName, async () => {
-            let targetJid = `${job.phone}@s.whatsapp.net`;
-            try {
-              const waResults = await Promise.race([
-                inst.sock.onWhatsApp(job.phone),
-                new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 4000))
-              ]);
-              if (Array.isArray(waResults) && waResults[0] && waResults[0].jid) {
-                targetJid = waResults[0].jid;
-              }
-            } catch (e) {}
-
+            const targetJid = await resolveTargetJid(inst, job.phone);
             const resMsg = await sendWithHumanPresence(inst, targetJid, job.text, job.phone);
             return resMsg;
           });
