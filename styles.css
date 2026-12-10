@@ -3952,16 +3952,59 @@ input:checked + .slider-switch:before {
 
 /* Responsividade do Novo Menu e Telas */
 @media (max-width: 1024px) {
+  body.sidebar-mobile-open {
+    overflow: hidden !important;
+    overscroll-behavior: none;
+    touch-action: none;
+  }
+
   .app-sidebar {
     position: fixed;
     left: 0;
     top: 0;
     bottom: 0;
+    width: min(84vw, 310px);
+    min-width: 0;
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100dvh;
+    z-index: 1050;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+    touch-action: pan-y;
     transform: translateX(-100%);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow: 12px 0 36px rgba(0, 0, 0, 0.55);
+    padding-bottom: calc(2.5rem + env(safe-area-inset-bottom, 0px));
   }
 
   .app-sidebar.open {
     transform: translateX(0);
+  }
+
+  .sidebar-header {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: #080c14;
+  }
+
+  .sidebar-nav {
+    flex: 0 0 auto;
+    padding-bottom: calc(2.5rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .sidebar-nav-item {
+    min-height: 44px;
+    padding: 0.72rem 0.9rem;
+    touch-action: manipulation;
+  }
+
+  .sidebar-backdrop {
+    z-index: 1040;
+    touch-action: none;
   }
 
   .sidebar-backdrop.active {

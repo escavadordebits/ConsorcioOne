@@ -4573,21 +4573,51 @@ const initApp = () => {
     const userEmailDisplayEl = document.getElementById('user-email-display');
     if (userEmailDisplayEl) userEmailDisplayEl.textContent = email ? `(${email})` : '';
 
-    // Obter o role do usuario no Firestore
+    // Obter o role do usuario no Firestore (normalizado e à prova de documentos duplicados)
+    const normalizedEmail = (user.email || '').trim().toLowerCase();
+    const rolePriority = { ADM: 3, OPERADOR: 2, CLIENTE: 1 };
     try {
-      const qRef = query(collection(db, 'users'), where("email", "==", user.email));
-      const querySnapshot = await getDocs(qRef);
+      const uidDocRef = doc(db, 'users', user.uid);
+      const [uidSnap, qLowerSnap, qRawSnap] = await Promise.all([
+        getDoc(uidDocRef),
+        normalizedEmail ? getDocs(query(collection(db, 'users'), where("email", "==", normalizedEmail))) : Promise.resolve({ docs: [] }),
+        user.email && user.email !== normalizedEmail ? getDocs(query(collection(db, 'users'), where("email", "==", user.email))) : Promise.resolve({ docs: [] })
+      ]);
 
-      if (!querySnapshot.empty) {
-        const userDoc = querySnapshot.docs[0];
-        currentUserRole = userDoc.data().role || 'CLIENTE';
+      const candidateDocs = [];
+      if (uidSnap.exists()) candidateDocs.push(uidSnap);
+      qLowerSnap.docs.forEach(d => { if (!candidateDocs.some(c => c.id === d.id)) candidateDocs.push(d); });
+      qRawSnap.docs.forEach(d => { if (!candidateDocs.some(c => c.id === d.id)) candidateDocs.push(d); });
+
+      const rolesFound = candidateDocs
+        .map(d => (d.data()?.role || '').trim().toUpperCase())
+        .filter(r => rolePriority[r]);
+
+      if (rolesFound.length > 0) {
+        rolesFound.sort((a, b) => (rolePriority[b] || 0) - (rolePriority[a] || 0));
+        currentUserRole = rolesFound[0];
+        if (!uidSnap.exists() || !uidSnap.data()?.role || uidSnap.data()?.role !== currentUserRole) {
+          await setDoc(uidDocRef, { role: currentUserRole, email: normalizedEmail || user.email }, { merge: true });
+        }
       } else {
         currentUserRole = 'CLIENTE';
-        await setDoc(doc(db, 'users', user.uid), { role: 'CLIENTE', email: user.email });
+        await setDoc(uidDocRef, { role: 'CLIENTE', email: normalizedEmail || user.email }, { merge: true });
+        try {
+          await addDoc(collection(db, 'user_role_logs'), {
+            targetEmail: normalizedEmail || user.email,
+            previousRole: null,
+            newRole: 'CLIENTE',
+            changedBy: normalizedEmail || user.email,
+            changedAt: new Date().toISOString(),
+            source: 'first_login_auto_create'
+          });
+        } catch (logErr) {
+          console.warn('Aviso ao gravar log inicial de role:', logErr?.message || logErr);
+        }
       }
     } catch (e) {
       console.error("Erro ao pegar role", e);
-      currentUserRole = 'CLIENTE'; // Fallback seguro para novos usuários
+      currentUserRole = localStorage.getItem('consorcio_user_role') || 'CLIENTE';
     }
 
     const userRoleBadgeEl = document.getElementById('user-role-badge');
@@ -4893,7 +4923,7 @@ const initApp = () => {
   };
 
   // Funções globais acessíveis via onclick e listeners
-  window.APP_VERSION = '1.1.9';
+  window.APP_VERSION = '1.2.0';
   window.loadUsersData = loadUsers;
   window.openAdminUsersModal = () => {
     const modal = document.getElementById('admin-users-modal');
@@ -4984,11 +5014,27 @@ const initApp = () => {
 
         const qRef = query(collection(db, 'users'), where("email", "==", email));
         const snap = await getDocs(qRef);
+        const previousRole = !snap.empty ? (snap.docs[0].data()?.role || 'CLIENTE') : null;
 
         if (!snap.empty) {
-          await setDoc(doc(db, 'users', snap.docs[0].id), { email, role }, { merge: true });
+          await Promise.all(
+            snap.docs.map(d => setDoc(doc(db, 'users', d.id), { email, role }, { merge: true }))
+          );
         } else {
           await addDoc(collection(db, 'users'), { email, role });
+        }
+
+        try {
+          await addDoc(collection(db, 'user_role_logs'), {
+            targetEmail: email,
+            previousRole,
+            newRole: role,
+            changedBy: auth?.currentUser?.email || 'ADM',
+            changedAt: new Date().toISOString(),
+            source: 'admin_modal'
+          });
+        } catch (logErr) {
+          console.warn('Aviso ao gravar log de alteração de perfil:', logErr?.message || logErr);
         }
 
         if (emailInput) {
