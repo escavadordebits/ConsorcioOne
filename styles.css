@@ -3955,45 +3955,54 @@ input:checked + .slider-switch:before {
   body.sidebar-mobile-open {
     overflow: hidden !important;
     overscroll-behavior: none;
-    touch-action: none;
   }
 
   .app-sidebar {
+    display: block !important;
     position: fixed;
     left: 0;
     top: 0;
     bottom: 0;
+    width: 280px;
     width: min(84vw, 310px);
     min-width: 0;
-    height: 100vh;
-    height: 100dvh;
-    max-height: 100dvh;
+    height: auto;
+    max-height: 100%;
     z-index: 1050;
     overflow-y: auto !important;
     overflow-x: hidden !important;
     -webkit-overflow-scrolling: touch;
     overscroll-behavior-y: contain;
     touch-action: pan-y;
-    transform: translateX(-100%);
+    transform: translate3d(-100%, 0, 0);
     transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     box-shadow: 12px 0 36px rgba(0, 0, 0, 0.55);
-    padding-bottom: calc(2.5rem + env(safe-area-inset-bottom, 0px));
+    padding-bottom: 3rem;
+    padding-bottom: calc(3rem + env(safe-area-inset-bottom, 0px));
+    will-change: transform;
   }
 
   .app-sidebar.open {
-    transform: translateX(0);
+    transform: translate3d(0, 0, 0);
   }
 
   .sidebar-header {
-    position: sticky;
-    top: 0;
-    z-index: 5;
+    position: relative;
+    z-index: 2;
     background: #080c14;
   }
 
+  .sidebar-account-section,
   .sidebar-nav {
-    flex: 0 0 auto;
-    padding-bottom: calc(2.5rem + env(safe-area-inset-bottom, 0px));
+    position: relative;
+    z-index: 1;
+  }
+
+  .sidebar-nav {
+    display: flex !important;
+    flex-direction: column;
+    padding-bottom: 3rem;
+    padding-bottom: calc(3rem + env(safe-area-inset-bottom, 0px));
   }
 
   .sidebar-nav-item {
@@ -4004,7 +4013,6 @@ input:checked + .slider-switch:before {
 
   .sidebar-backdrop {
     z-index: 1040;
-    touch-action: none;
   }
 
   .sidebar-backdrop.active {
